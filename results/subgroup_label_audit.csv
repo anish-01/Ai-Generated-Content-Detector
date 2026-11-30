@@ -1,0 +1,8 @@
+manifest,present,rows,columns,demographic_columns,face_rows,notes
+splits/train.csv,true,84700,image_path;label;source_dataset;generator;split;source_id;md5,,0,
+splits/val.csv,true,18152,image_path;label;source_dataset;generator;split;source_id;md5,,0,
+splits/test.csv,true,18148,image_path;label;source_dataset;generator;split;source_id;md5,,0,
+splits/cross_generator_test.csv,true,500,image_path;label;source_dataset;generator;split;source_id;md5,,0,
+splits/excluded.csv,true,0,image_path;label;source_dataset;generator;source_id;md5;reason,,0,
+data/genimage/index.csv,true,1500,path;label;generator;source_name,,0,
+data/ffpp/index.csv,false,,,,,file not present locally

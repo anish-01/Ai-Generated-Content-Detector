@@ -315,21 +315,58 @@ the ResNet-50 holdout result once it exists. Keep it to about half a page.}
 % ============================================================================
 \section{Demo application}
 
-\todo{\textbf{Shailesh (\#19/\#20/\#21) and Mark (\#25):} describe the app. Currently
-\texttt{app/main.py} still returns a fixed placeholder (``ai\_generated'', 0.75), so this section
-must not claim the app runs a model until \#20 is merged. Cover: upload flow, which model is used
-and why, how the probability and disclaimer are shown, and video support if \#21 lands. A
-screenshot would help (keep it small for the page limit).}
+The demonstration uses FastAPI with an HTML/CSS/JavaScript interface. Users upload an image
+and receive an estimated probability of AI generation, a loading/error state and a statement
+of the detector's limits. The backend validates image contents and bounds upload size and
+decoded dimensions. Inference runs outside the event loop, using the same deterministic
+preprocessing and checkpoint validation as the evaluation pipeline, with serialized model access.
+
+Both architectures are supported, with $P(\mathrm{fake}) = \mathrm{softmax}(\mathrm{logits})_1$.
+CLIP is the provisional default because it better tolerates resizing and cropping; ResNet-50
+remains better on clean images. This preference does not settle the incomplete unseen-generator
+comparison. Trained checkpoints are distributed separately and were unavailable in the app
+implementation environment, so real-checkpoint inference remains unverified. Missing weights
+produce an unavailable response. An explicit demo mode returns a fixed 0.75, clearly labeled
+as a placeholder rather than a model prediction.
+
+An experimental video path accepts clips up to 30 seconds, samples approximately one frame per
+second and averages either all frame probabilities or the highest $k$. These settings await
+comparison with the team's video scorer. The integration has not been evaluated on a video
+benchmark; successful uploads and synthetic plumbing tests are not evidence of detection accuracy.
 
 % ============================================================================
 \section{Ethical and societal implications}
 
-\todo{\textbf{Shailesh (\#27):} ethics section. The proposal's four points are false positives,
-the arms race, bias and overreliance. Our results give concrete material for each: CLIP's 4.6\%
-in-distribution false positive rate vs.\ ResNet-50's 1.3\%; most failures on unseen generators and
-processed images are fakes passing as real, but heavy JPEG also creates false accusations; no
-demographic labels were available to test bias (Section 5.4); and 65\% accuracy on an unseen
-generator is why the app shows a probability with a disclaimer.}
+\textbf{False positives.} Incorrectly labeling a real image can damage a creator's reputation
+or influence moderation and academic decisions. Of the same 9,074 real test images, ResNet-50
+flagged 120 (1.32\%) and CLIP flagged 416 (4.58\%) as generated. High aggregate accuracy does
+not justify treating either detector as proof of fabrication. Heavy JPEG also creates false
+accusations, whereas cropping and unseen generators more often allow generated images to pass
+as real. These rates describe this test distribution and threshold, not arbitrary social-media uploads.
+
+\textbf{The arms race.} CLIP's accuracy fell from 95.34\% in distribution to 65.32\% on 6,000
+held-out Midjourney images; it caught only 42.53\% of the generated images there. A detector
+can become less useful as generators and editing practices change. One held-out generator
+cannot establish robustness to future generators, and ResNet-50's holdout evaluation remains
+incomplete. Deployment would require continued independent evaluation on contemporary generators
+and combined transformations, with thresholds selected using validation data rather than test outcomes.
+
+\textbf{Bias and coverage.} The evaluated manifests have no demographic labels, and no
+face-video benchmark was evaluated. We cannot claim equal performance across age, gender or
+skin-tone groups, or use source-dataset groups as demographic substitutes. Source-level results
+still suggest coverage concerns: ResNet-50 flagged 4 of 37 BigGAN-set real photographs (10.81\%),
+versus 116 of 9,000 CIFAKE real images (1.29\%); the former sample is too small for a firm
+general claim. Since 99.2\% of test images are CIFAKE, overall accuracy mostly measures that
+source. Fairness evaluation would need documented annotations, adequate independent samples
+and uncertainty estimates, rather than sensitive attributes guessed from appearance.
+
+\textbf{Overreliance.} Softmax scores are not necessarily calibrated on arbitrary uploads.
+The interface therefore describes them as estimates and explains that processing and unseen
+generators can cause errors. A low score does not prove authenticity; a high score should not
+alone trigger an accusation or consequential decision. Users should check provenance and other
+evidence. Placeholder scores are explicitly marked, and missing weights never silently produce
+a fabricated prediction. Video aggregation is labeled experimental. Disclosures support informed
+use but do not replace human review and an opportunity to contest a false positive.
 
 % ============================================================================
 \section{Limitations and conclusion}

@@ -8,6 +8,21 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Demo application
+
+```bash
+python -m uvicorn app.main:app --reload
+# Explicit UI-only demo with clearly labeled fixed placeholder scores:
+DETECTOR_MODEL=demo python -m uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. The default CLIP detector requires the separately
+distributed `checkpoints/clip_linear_best.pth` and its frozen encoder weights.
+Without them, the app reports unavailable instead of inventing a prediction.
+It supports image uploads and experimental short-video mean/top-k aggregation.
+See [demo setup, tests and blockers](docs/demo_app.md) and
+[presentation narration](docs/presentation_narration.md).
+
 ## Data
 
 ### GenImage subset

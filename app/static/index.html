@@ -4,18 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Content Detector</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <h1>AI Content Detector</h1>
-  <p>Upload an image to check whether it may be AI-generated.</p>
-
-  <form id="upload-form">
-    <label for="image">Choose an image</label>
-    <input id="image" name="file" type="file" accept="image/*" required>
-    <button type="submit">Analyze image</button>
-  </form>
-
-  <p id="result" role="status"></p>
-  <p>Demo mode: predictions are placeholders, not model results.</p>
+  <main>
+    <header>
+      <p class="eyebrow">RESEARCH DEMO · IMAGE & VIDEO ANALYSIS</p>
+      <h1>A second look<br>at digital content.</h1>
+      <p class="intro">Explore whether an image or a short video contains signals of AI generation. Treat the result as one piece of evidence.</p>
+    </header>
+    <div class="workspace">
+      <section class="card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Analyze a file</h2>
+        <p id="model-status" role="status">Checking detector availability…</p>
+        <form id="upload-form">
+          <label class="file-label" for="image">Choose an image or short video</label>
+          <input id="image" name="file" type="file" accept="image/*,video/mp4,video/quicktime,video/x-msvideo,.mp4,.mov,.avi" aria-describedby="file-help" required>
+          <p class="hint" id="file-help">Images: up to 20 MB. Videos: MP4, MOV or AVI, up to 50 MB and 30 seconds. Maximum 16 million pixels per image or frame.</p>
+          <img id="preview" alt="Selected image preview" hidden>
+          <fieldset id="video-options" hidden disabled>
+            <legend>Experimental video scoring</legend>
+            <label for="pooling">Combine sampled frame scores</label>
+            <select id="pooling"><option value="mean">Mean of all frames</option><option value="topk">Mean of highest-scoring frames</option></select>
+            <label for="top-k">Top-k frames (used for top-k pooling)</label>
+            <input id="top-k" type="number" min="1" max="30" value="5">
+            <p class="hint">Approximately one frame per second. Video aggregation has not been validated on a video benchmark.</p>
+          </fieldset>
+          <button type="submit" id="analyze" disabled>Analyze file <span aria-hidden="true">↗</span></button>
+        </form>
+        <noscript><p>Enable JavaScript to upload a file and view its result.</p></noscript>
+      </section>
+      <section class="card result-card" aria-labelledby="result-heading">
+        <h2 id="result-heading">Your analysis</h2>
+        <div id="result" role="status" aria-live="polite" aria-atomic="true">
+          <p class="empty-state">Choose a file to begin.<br>Your estimate will appear here.</p>
+        </div>
+      </section>
+    </div>
+    <aside class="limits">
+      <h2>A signal, not a verdict.</h2>
+      <p>The model can miss AI-generated content and incorrectly flag real work. Unseen generators, cropping and compression can change its results. The percentage is a model estimate, not a calibrated certainty. Check provenance and other evidence before drawing conclusions.</p>
+      <p class="hint">Uploads are not intentionally retained by this application. Videos use temporary files that are removed after decoding.</p>
+    </aside>
+    <footer>AI Content Detector <span>ResNet-50 & CLIP research project</span></footer>
+  </main>
 </body>
 </html>

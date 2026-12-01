@@ -21,10 +21,14 @@ Everything from our eval results is already in, with the real numbers (#13, #14,
 | ResNet-50 row in the cross-generator table + one paragraph | Esemfon / Anish | #15 (needs `resnet50_best.pth`) |
 | Model comparison discussion (~half a page) | Mark | #17 |
 | Video data sentence (or say video wasn't evaluated) | Mark | #5 / #6 / #18 |
-| Demo application section | Shailesh, Mark | #19, #20, #21, #25 |
-| Ethics section | Shailesh | #27 |
 
 Each red box says what goes there. Delete the box once it's filled in. **The submitted PDF should have no red text.**
+
+Shailesh's demo application and ethics sections are filled in. The demo text
+distinguishes implementation from validation: real checkpoints are still needed,
+and video aggregation is experimental pending Mark's comparison. Update those
+statements only after the checks in `docs/demo_app.md` pass. The final PDF still
+needs compilation and a page-count review after all contributors finish.
 
 When the ResNet holdout result lands, rerun `python scripts/evaluate_cross_generator.py --models resnet50` and copy the new `results/cross_generator_accuracy.png` into `report/figures/`.
 

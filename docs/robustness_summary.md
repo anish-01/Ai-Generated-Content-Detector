@@ -35,15 +35,15 @@ Accuracy (%) and drop from the clean baseline (percentage points, positive = wor
 | distortion | ResNet-50 acc. | ResNet drop | CLIP acc. | CLIP drop | more robust |
 |---|---|---|---|---|---|
 | clean | 97.8 | 0 | 94.8 | 0 | |
-| JPEG q90 | 97.4 | +0.4 | 95.0 | −0.1 | ~tie |
-| JPEG q70 | 97.6 | +0.1 | 94.7 | +0.1 | tie |
+| JPEG q90 | 97.4 | +0.4 | 95.0 | −0.2 | ~tie |
+| JPEG q70 | 97.6 | +0.2 | 94.7 | +0.2 | tie |
 | JPEG q50 | 96.0 | +1.8 | 91.1 | +3.7 | ResNet |
-| JPEG q30 | 91.4 | +6.3 | 88.0 | +6.8 | ~tie |
+| JPEG q30 | 91.4 | +6.4 | 88.0 | +6.8 | ~tie |
 | JPEG q10 | 81.8 | +16.0 | 66.7 | **+28.2** | ResNet |
 | resize 192 | 85.0 | +12.8 | 88.8 | +6.1 | **CLIP** |
 | resize 128 | 84.8 | +13.0 | 88.8 | +6.0 | **CLIP** |
 | resize 64 | 83.7 | +14.1 | 88.3 | +6.6 | **CLIP** |
-| resize 32 | 97.4 | +0.3 | 94.5 | +0.3 | tie (no-op for 32x32 CIFAKE) |
+| resize 32 | 97.4 | +0.4 | 94.5 | +0.3 | tie (no-op for 32x32 CIFAKE) |
 | crop 90% | 87.7 | +10.1 | 92.5 | +2.4 | **CLIP** |
 | crop 75% | 81.7 | +16.1 | 89.7 | +5.2 | **CLIP** |
 | crop 50% | 60.5 | **+37.3** | 75.9 | +18.9 | **CLIP** |
@@ -75,8 +75,8 @@ family where CLIP is worse, and that's almost all from quality 10.
 ## Why it looks like this
 
 **Under resizing and cropping, both models fail the same way: fakes start looking real.**
-Real-image accuracy stays high (ResNet 98–100%, CLIP 97–99%, except ResNet at a 25% crop, where
-it's 78% because that model is at chance overall) while fake accuracy falls. At a 25%
+Real-image accuracy stays near or above its clean level (ResNet 98–100%, CLIP 94–99%, except ResNet
+at a 25% crop, where it's 78% because that model is at chance overall) while fake accuracy falls. At a 25%
 crop CLIP still gets 99% of real images right but only 8% of fakes. Blurring or zooming in removes
 the fine detail that separates generated images, and both models then default to "real". That's
 the same pattern as the Midjourney holdout (#15). **JPEG is different**: heavy compression adds

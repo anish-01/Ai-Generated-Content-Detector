@@ -9,8 +9,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app.predictor import Predictor, PredictorUnavailable
+from app.predictor import PredictionError, Predictor, PredictorUnavailable
 from app.uploads import decode_image, score_video
+from app.video import pool_scores
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -36,6 +37,14 @@ def create_app(predictor=None):
     application = FastAPI(title="AI Content Detector", lifespan=lifespan)
     application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+    @application.exception_handler(PredictionError)
+    async def inference_error(request, error):
+        from fastapi.responses import JSONResponse
+        logging.getLogger(__name__).error("Prediction failed: %s", error)
+        return JSONResponse(status_code=503, content={
+            "detail": "The detector could not process this upload. Try a smaller file or restart the server."
+        })
+
     @application.get("/")
     def home():
         return FileResponse(STATIC_DIR / "index.html")
@@ -46,6 +55,7 @@ def create_app(predictor=None):
         return {
             "ready": service.ready,
             "model": service.kind,
+            "checkpoint_sha256": getattr(service, "checkpoint_sha256", None),
             "is_placeholder": service.kind == "demo",
             "message": service.status_message,
             "disclaimer": DISCLAIMER,
@@ -74,15 +84,14 @@ def create_app(predictor=None):
             contents = read_upload(file, MAX_VIDEO_BYTES)
             service = require_predictor(request)
             scores, duration = score_video(contents, service)
-            selected = scores if pooling == "mean" else sorted(scores, reverse=True)[:top_k]
             return result(
-                file.filename, sum(selected) / len(selected), service, media_type="video",
+                file.filename, pool_scores(scores, pooling, top_k), service, media_type="video",
                 pooling=pooling, top_k=min(top_k, len(scores)) if pooling == "topk" else None,
                 sampled_frames=len(scores), duration_seconds=round(duration, 2),
                 frame_probabilities=scores,
                 video_warning=(
-                    "Experimental frame aggregation; not validated on a video benchmark. "
-                    "Mean/top-k settings still need review against the team's video scoring method."
+                    "Experimental aggregation of image-model frame scores; "
+                    "not validated on a video benchmark."
                 ),
             )
         finally:
@@ -114,6 +123,7 @@ def result(filename, score, service, **extra):
         "probability": score,  # Always P(fake), even when the label is real.
         "is_placeholder": service.kind == "demo",
         "model": service.kind,
+        "checkpoint_sha256": getattr(service, "checkpoint_sha256", None),
         "disclaimer": DISCLAIMER,
         **extra,
     }

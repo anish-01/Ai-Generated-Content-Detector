@@ -1,0 +1,105 @@
+{
+  "model": "resnet50",
+  "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+  "health": {
+    "ready": true,
+    "model": "resnet50",
+    "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+    "is_placeholder": false,
+    "message": "Detector ready",
+    "disclaimer": "This is a model estimate, not proof of origin or a calibrated certainty. Unseen generators, cropping and compression can cause errors. Do not use this result alone to accuse a creator or decide whether content is authentic."
+  },
+  "images": [
+    {
+      "path": "presentation/assets/demo-real.jpg",
+      "direct_probability": 0.017329692840576172,
+      "http": {
+        "filename": "fixture.png",
+        "label": "real",
+        "probability": 0.017329692840576172,
+        "is_placeholder": false,
+        "model": "resnet50",
+        "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+        "disclaimer": "This is a model estimate, not proof of origin or a calibrated certainty. Unseen generators, cropping and compression can cause errors. Do not use this result alone to accuse a creator or decide whether content is authentic.",
+        "media_type": "image"
+      }
+    },
+    {
+      "path": "presentation/assets/demo-generated.png",
+      "direct_probability": 0.2933487892150879,
+      "http": {
+        "filename": "fixture.png",
+        "label": "real",
+        "probability": 0.2933487892150879,
+        "is_placeholder": false,
+        "model": "resnet50",
+        "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+        "disclaimer": "This is a model estimate, not proof of origin or a calibrated certainty. Unseen generators, cropping and compression can cause errors. Do not use this result alone to accuse a creator or decide whether content is authentic.",
+        "media_type": "image"
+      }
+    }
+  ],
+  "video": {
+    "fixture_kind": "synthetic motion from input images, not a video accuracy benchmark",
+    "duration_seconds": 2.0,
+    "frame_scores": [
+      0.016442330554127693,
+      0.16205143928527832
+    ],
+    "pooling": {
+      "mean": {
+        "filename": "fixture.avi",
+        "label": "real",
+        "probability": 0.089246884919703,
+        "is_placeholder": false,
+        "model": "resnet50",
+        "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+        "disclaimer": "This is a model estimate, not proof of origin or a calibrated certainty. Unseen generators, cropping and compression can cause errors. Do not use this result alone to accuse a creator or decide whether content is authentic.",
+        "media_type": "video",
+        "pooling": "mean",
+        "top_k": null,
+        "sampled_frames": 2,
+        "duration_seconds": 2.0,
+        "frame_probabilities": [
+          0.016442330554127693,
+          0.16205143928527832
+        ],
+        "video_warning": "Experimental aggregation of image-model frame scores; not validated on a video benchmark."
+      },
+      "topk": {
+        "filename": "fixture.avi",
+        "label": "real",
+        "probability": 0.16205143928527832,
+        "is_placeholder": false,
+        "model": "resnet50",
+        "checkpoint_sha256": "4dfa35d52d76ee4fe1ce3c885df84e24bd6639694819f659714478c776a3bfc1",
+        "disclaimer": "This is a model estimate, not proof of origin or a calibrated certainty. Unseen generators, cropping and compression can cause errors. Do not use this result alone to accuse a creator or decide whether content is authentic.",
+        "media_type": "video",
+        "pooling": "topk",
+        "top_k": 1,
+        "sampled_frames": 2,
+        "duration_seconds": 2.0,
+        "frame_probabilities": [
+          0.016442330554127693,
+          0.16205143928527832
+        ],
+        "video_warning": "Experimental aggregation of image-model frame scores; not validated on a video benchmark."
+      }
+    }
+  },
+  "error_checks": {
+    "empty": {
+      "status": 400,
+      "response": {
+        "detail": "The uploaded file is empty"
+      }
+    },
+    "invalid": {
+      "status": 400,
+      "response": {
+        "detail": "Upload a valid, decodable image"
+      }
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,41 @@
+{
+  "mode": "real_model",
+  "evidence_file": "../../results/app_e2e_repo.json",
+  "frames": [
+    {
+      "image": "01-ready-panel.png",
+      "caption": "The recreated trained ResNet detector reports ready.",
+      "seconds": 5
+    },
+    {
+      "image": "02-preview-panel.png",
+      "caption": "Choose an image and inspect its preview before analysis.",
+      "seconds": 5
+    },
+    {
+      "image": "03-image-result-panel.png",
+      "caption": "A real photo returns a low P(fake); the displayed 0.0% is rounded, not proof of authenticity.",
+      "seconds": 7
+    },
+    {
+      "image": "04-generated-miss-panel.png",
+      "caption": "This generated BigGAN example scores 39.4% and is missed at the 50% threshold. Errors remain possible.",
+      "seconds": 9
+    },
+    {
+      "image": "05-invalid-panel.png",
+      "caption": "An intentionally corrupt image produces a clear validation error.",
+      "seconds": 5
+    },
+    {
+      "image": "06-video-mean-panel.png",
+      "caption": "A synthetic two-second upload fixture yields 15.2% using mean pooling. This is a software check, not video accuracy.",
+      "seconds": 8
+    },
+    {
+      "image": "07-video-topk-panel.png",
+      "caption": "The same fixture yields 30.2% using the highest one frame. Pooling changes aggregation, not model certainty.",
+      "seconds": 8
+    }
+  ]
+}

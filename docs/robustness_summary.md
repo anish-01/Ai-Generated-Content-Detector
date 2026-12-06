@@ -1,5 +1,12 @@
 # Robustness summary (issue #16)
 
+> **Update:** the ResNet official Midjourney holdout result is now recorded:
+> 71.8% accuracy versus CLIP's 64.4% on the same 500 images. References below
+> to a pending ResNet holdout or a provisional CLIP demo choice are historical.
+> Use [the current model comparison](model_comparison.md) for the final tradeoff:
+> ResNet leads on shared clean/holdout tests; CLIP loses less accuracy under the
+> isolated resize/crop tests. Crop percentages here denote retained area.
+
 **Task:** write up which distortion (compression / resize / crop) hurts accuracy the most, and
 whether the detector still holds up after social-media-style compression well enough to be useful.
 

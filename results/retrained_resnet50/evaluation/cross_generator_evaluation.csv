@@ -1,0 +1,2 @@
+model,eval_set,status,num_images,real_images,fake_images,accuracy,roc_auc,real_accuracy,fake_accuracy,in_dist_accuracy,in_dist_roc_auc,drop_vs_in_dist_pp,in_dist_genimage_accuracy,in_dist_genimage_images,drop_vs_genimage_pp,checkpoint,checkpoint_md5,set_fingerprint,device,elapsed_s,notes
+resnet50,holdout,evaluated,500,250,250,0.668,0.774304,0.896,0.44,0.980053,0.998124,31.21,0.918919,148,25.09,output/deployment/resnet50_best.pth,820a26e4b80a3fee973e03fd852e6a5a,314007685d48c15fb11a88379251d2ad,mps,18,official issue #2 holdout (splits/cross_generator_test.csv)

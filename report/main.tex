@@ -6,31 +6,45 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{float}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{amsfonts}
+\usepackage{amsmath}
 \usepackage{nicefrac}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{multirow}
+\definecolor{linkblue}{HTML}{1F4E9E}
+\hypersetup{colorlinks=true, allcolors=linkblue}
 
 \makeatletter
-\renewcommand{\@noticestring}{CSCE 4201 Introduction to AI, Fall 2026, University of North Texas.}
+\renewcommand{\@noticestring}{CSCE 4201 Introduction to Artificial Intelligence, Fall 2026,
+University of North Texas. Final project report.}
 \makeatother
 
-% Red boxes for sections a teammate still has to fill in. Delete before submitting:
-% the PDF should contain no red text.
-\newcommand{\todo}[1]{\noindent\fcolorbox{red}{red!5}{\parbox{0.97\linewidth}{\color{red}\textbf{TODO:} #1}}}
 \newcommand{\pp}{\,pp}
 
 \title{Real or Generated? A Practical Detector for\\AI-Generated Images and Video on Social Media}
 
 \author{%
-  Esemfon Edet Edet \And Anish Jaiswal \And Mark Oluoni \And Shailesh Yadav \\
-  \textbf{Group 10, CSCE 4201 Introduction to AI} \\
-  University of North Texas
+  Esemfon Edet Edet \\
+  University of North Texas \\
+  \texttt{[email here]} \\
+  \And
+  Anish Jaiswal \\
+  University of North Texas \\
+  \texttt{[email here]} \\
+  \AND
+  Mark Oluoni \\
+  University of North Texas \\
+  \texttt{[email here]} \\
+  \And
+  Shailesh Yadav \\
+  University of North Texas \\
+  \texttt{shaileshyadav@my.unt.edu} \\
 }
 
 \begin{document}
@@ -43,11 +57,11 @@ apart from real photos. We built and evaluated a lightweight detector that retur
 probability that an image is AI-generated. We compare two models trained on the same data
 (CIFAKE plus a GenImage subset): a fine-tuned ResNet-50 and a linear classifier on frozen CLIP
 ViT-L/14 features. In-distribution, ResNet-50 is stronger (98.2\% accuracy, 0.998 ROC-AUC vs.\
-95.3\% and 0.991 for CLIP). On a generator held out from training (Midjourney), CLIP falls to
-65.3\% accuracy, and most of its errors are AI-generated images labeled as real.
-Under the JPEG compression typical of social platforms (quality 70--90) both models lose less
-than half a point, but resizing and cropping cost ResNet-50 roughly twice as much accuracy as
-CLIP. Our results suggest that such a detector is a useful signal but not a reliable verdict,
+95.3\% and 0.991 for CLIP). On the same 500-image held-out Midjourney set, ResNet-50 reaches
+71.8\% accuracy and CLIP 64.4\%, with both missing many generated images. CLIP reaches 65.3\%
+on a larger, 6,000-image Midjourney evaluation. Under JPEG quality 70--90 both models lose less
+than half a point on the robustness subset, but CLIP loses less accuracy under resizing and
+cropping. Our results suggest that such a detector is a useful signal but not a reliable verdict,
 especially for content from new generators, and we discuss what that means for deploying it.
 \end{abstract}
 
@@ -68,18 +82,12 @@ subtle artifacts detectors rely on~\citep{corvi2023detection}.
 We study both problems with two models that represent the two common approaches: a ResNet-50
 fine-tuned end to end~\citep{wang2020cnn}, and a linear probe on frozen CLIP
 features~\citep{ojha2023universal}, which has been reported to generalize better to unseen
-generators. Our contributions are:
-\begin{itemize}
-  \item a leakage-checked data pipeline over CIFAKE and three GenImage generators, with one
-        generator (Midjourney) held out completely for a cross-generator test;
-  \item an in-distribution, cross-generator and robustness comparison of the two models on
-        identical images, with accuracy, ROC-AUC and per-class error rates;
-  \item a demo application that reports a probability with a disclaimer instead of a hard verdict,
-        and an analysis of the ethical risks of deploying such a tool.
-\end{itemize}
+generators. We contribute a leakage-checked CIFAKE/GenImage pipeline with Midjourney held out,
+a comparison on identical images using accuracy, ROC-AUC and per-class errors, and an upload
+application that presents model estimates together with their limitations and ethical risks.
 
 % ============================================================================
-\section{Related work}
+\section{Background and Related Work}
 
 \textbf{CNN detectors.} \citet{wang2020cnn} showed that a ResNet-50 trained on a single GAN
 (ProGAN) with blur and JPEG augmentation generalizes surprisingly well to other GANs.
@@ -98,7 +106,8 @@ photos as the real class. FaceForensics++~\citep{rossler2019faceforensics} is th
 benchmark for manipulated face video.
 
 % ============================================================================
-\section{Data}
+\section{Approach}
+\subsection{Data}
 \label{sec:data}
 
 \textbf{Sources.} We use all 120{,}000 CIFAKE images (60{,}000 real / 60{,}000 fake, 32$\times$32)
@@ -113,7 +122,7 @@ Byte-identical duplicates (1{,}336 groups in CIFAKE) and GenImage real photos th
 ImageNet source image are always kept in the same split. \textbf{Midjourney is held out
 completely}: its 500 images (250/250) form the cross-generator test set, and any duplicate of a
 Midjourney image is removed from the other splits. For a less noisy estimate we also evaluate on
-all 6{,}000 Midjourney images we downloaded (3{,}000/3{,}000), after checking that none shares a
+CLIP on all 6{,}000 Midjourney images we downloaded (3{,}000/3{,}000), after checking that none shares a
 path, file hash or ImageNet source image with train, validation or test.
 
 \textbf{Caveats.} The splits are dominated by CIFAKE: 99.2\% of the test set is 32$\times$32
@@ -121,13 +130,13 @@ CIFAKE, and only 148 test images come from GenImage. In GenImage the real images
 and the generated ones are PNG, so a model could learn the file format instead of generation
 artifacts. We test for this in Section~\ref{sec:xgen}.
 
-\todo{\textbf{Mark (\#5/\#6/\#18):} one or two sentences on the FaceForensics++ video data, or say
-plainly that video was not evaluated. Right now the FF++ audit found only 307 complete real
-videos and 3 for two of the fake methods, the frames were never extracted, and \#18 (video
-scoring) is open. Do not report video results we don't have.}
+\textbf{Video scope.} A FaceForensics++ download audit found an incomplete local subset: 307
+complete real videos and three videos in each of two manipulation folders. Frames were not
+incorporated into the evaluated manifests, and no video benchmark accuracy is reported. The
+demo's frame-aggregation path is an implementation experiment, separate from the image results.
 
 % ============================================================================
-\section{Methods}
+\subsection{Models and evaluation}
 
 \textbf{Preprocessing.} Both models use the same pipeline: the short side is resized to 224 pixels
 (bicubic) and the image is center-cropped to 224$\times$224 (random crop and horizontal flip during
@@ -147,8 +156,8 @@ into a 768-dimensional vector, which is L2-normalized and standardized. We then 
 L2-regularized logistic regression (L-BFGS) and choose the inverse regularization strength
 $C \in \{10^{-3}, \dots, 10^{2}\}$ (11 values) by validation log-loss. The chosen $C=100$ gives
 95.7\% validation accuracy and 0.991 ROC-AUC. Validation accuracy changes by less than 1 point
-for $C \geq 0.01$, and training and validation accuracy stay within 0.3 points, so the probe does
-not overfit. It has only 769 trainable parameters. For inference the standardization is folded
+for $C \geq 0.01$, and training and validation accuracy stay close in this sweep, providing no
+large observed train--validation gap. It has 769 learned binary-classifier coefficients. For inference the standardization is folded
 into a 2-logit linear layer, so both models output $P(\text{fake})$ through a softmax.
 
 \textbf{Evaluation.} We report accuracy at a fixed threshold of $P(\text{fake}) \geq 0.5$ and
@@ -157,7 +166,7 @@ the same images in the same order, verified by a fingerprint of the image list. 
 number is recomputed from saved per-image predictions.
 
 % ============================================================================
-\section{Results}
+\section{Experiments and Results}
 
 \subsection{In-distribution}
 
@@ -191,21 +200,21 @@ one image is 1.35 points), and the gap on SD v1.4 has a wide confidence interval
 
 \begin{table}[t]
   \caption{Cross-generator test on Midjourney, a generator neither model saw in training.
-  Drop = in-distribution accuracy minus holdout accuracy. 95\% CI is $\pm$4.2\pp{} for 500 images
-  and $\pm$1.2\pp{} for 6{,}000.}
+  Drop = in-distribution accuracy minus holdout accuracy. Approximate 95\% binomial intervals
+  have half-widths of 3.9--4.2\pp{} for 500 images and 1.2\pp{} for 6{,}000.}
   \label{tab:xgen}
   \centering
   \small
   \begin{tabular}{llcccccc}
     \toprule
-    Model & Test set & Images & Acc.\ (\%) & ROC-AUC & Real acc. & Fake acc. & Drop (pp) \\
+    Model & Set & $n$ & Acc.\ (\%) & AUC & Real (\%) & Fake (\%) & Drop (pp) \\
     \midrule
-    \multirow{3}{*}{CLIP + linear}
-      & Midjourney holdout       & 500   & 64.40 & 0.747 & 87.6 & 41.2 & 30.9 \\
-      & Midjourney, all          & 6{,}000 & 65.32 & 0.745 & 88.1 & 42.5 & 30.0 \\
-      & holdout, all JPEG q95    & 500   & 63.60 & 0.762 & 90.4 & 36.8 & 31.7 \\
+    \multirow{3}{*}{CLIP}
+      & Official holdout & 500   & 64.40 & 0.747 & 87.6 & 41.2 & 30.9 \\
+      & Full holdout & 6{,}000 & 65.32 & 0.745 & 88.1 & 42.5 & 30.0 \\
+      & JPEG q95 & 500   & 63.60 & 0.762 & 90.4 & 36.8 & 31.7 \\
     \midrule
-    ResNet-50 & Midjourney holdout & 500 & \multicolumn{5}{c}{\color{red}pending (see TODO below)} \\
+    ResNet-50 & Official holdout & 500 & 71.80 & 0.805 & 89.2 & 54.4 & 26.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -224,31 +233,160 @@ Figure~\ref{fig:xgen}). Against the GenImage part of the in-distribution test se
 is closer to Midjourney in resolution and real-image source, the drop is still 23 points. The
 model is clearly above chance but far from reliable.
 
-The failure is one-sided. CLIP still classifies 88\% of real photos correctly but catches only
-42\% of Midjourney images, and the median $P(\text{fake})$ of a Midjourney image is only 0.19, so
-the model is confidently wrong rather than uncertain. This is not just a badly placed threshold.
-Even the best possible threshold, chosen using the holdout labels themselves (an optimistic upper
-bound), only reaches about 69\% accuracy, consistent with the ROC-AUC of 0.745. Finally, CLIP is
-not relying on the JPEG/PNG difference: re-encoding every holdout image as JPEG leaves accuracy
-unchanged within the confidence interval (63.6\% vs.\ 64.4\%).
+CLIP's full-holdout errors are mostly missed fakes: it recognizes 88.1\% of real images but
+only 42.5\% of generated images. Its median score for a generated image is 0.19; this describes
+the output distribution and does not establish probability calibration. Even a threshold chosen
+using holdout labels reaches only about 69\% accuracy, an optimistic bound rather than a
+deployable setting. Re-encoding the official holdout as JPEG q95 changes CLIP accuracy only
+slightly (63.6\% vs.\ 64.4\%). This does not reveal a large format effect in this control,
+but cannot rule out compression shortcuts generally.
 
-This is weaker generalization than \citet{ojha2023universal} report for CLIP linear probes. The
-most likely reason is our training data: 99\% of it is 32$\times$32 CIFAKE from a single
-generator, while their probe was trained on hundreds of thousands of full-size ProGAN images. A
-linear probe can only learn the real-vs-fake direction its training data shows it.
+The generalization is weaker than reported by \citet{ojha2023universal}. Our CIFAKE-dominated,
+low-resolution training distribution is a plausible contributor, but this comparison does not
+isolate that explanation.
 
-\todo{\textbf{Anish/Esemfon (\#15):} fill in ResNet-50's holdout row once \texttt{resnet50\_best.pth}
-is available: \texttt{python scripts/evaluate\_cross\_generator.py --models resnet50}, then
-regenerate the figure. This is the main comparison of the project (does CLIP generalize better
-than ResNet?), so update this paragraph with the answer.}
+On the identical official 500-image holdout, ResNet-50 is 7.4\pp{} more accurate than CLIP
+(71.8\% vs.\ 64.4\%) and has higher ROC-AUC (0.805 vs.\ 0.747). Its accuracy drops 26.35\pp{}
+from its in-distribution baseline, compared with CLIP's 30.94\pp{} drop. ResNet-50 classifies
+89.2\% of real images correctly but catches only 54.4\% of fakes, so neither model is reliable
+on this unseen generator. The 6,000-image and JPEG-control evaluations were run only for CLIP;
+they must not be presented as paired ResNet-50 comparisons.
 
 \subsection{Robustness to social-media processing}
 
 \begin{table}[t]
+  \caption{Representative robustness results on the same 2,000 images. Entries are accuracy
+  drops in percentage points; lower is better. Clean accuracy is 97.75\% for ResNet-50 and
+  94.85\% for CLIP. The full 13-condition sweep is in Appendix~\ref{sec:additional}.}
+  \label{tab:robust}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Processing condition & ResNet-50 & CLIP \\
+    \midrule
+    JPEG quality 70 & 0.15 & 0.15 \\
+    Resize to 64 pixels and back & 14.05 & 6.55 \\
+    Crop retaining 50\% of image area & 37.30 & 18.90 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We apply JPEG, resize round trips and center crops before model preprocessing. Crop
+percentages denote retained area, with each side scaled by its square root. ResNet-50 was
+evaluated on all 18,148 images; the model comparison uses CLIP's seeded, class-balanced
+2,000-image subset for both models. ResNet's subset drops differ from full-test drops by at
+most 1.6\pp{} across the sweep.
+
+Cropping causes the largest losses. Retaining half the image area costs ResNet-50 37.3\pp{}
+and CLIP 18.9\pp{}; at 25\% retained area both approach chance. JPEG q70--90 changes accuracy
+by less than half a point here, but extreme q10 costs ResNet-50 16.0\pp{} and CLIP 28.2\pp{}.
+Resizing to 64 pixels and back costs 14.1\pp{} and 6.6\pp{}, respectively
+(Table~\ref{tab:robust}). Most test images start at 32 pixels, so that resize condition mostly
+tests resampling rather than true information loss. These isolated operations do not reproduce
+every platform's combined processing pipeline.
+
+Resizing and cropping mainly increase missed fakes. Heavy JPEG also increases false positives.
+For resizing and mild crops, high ROC-AUC alongside lower thresholded accuracy suggests a score
+shift; a new validation study would be needed to test whether calibration or augmentation helps.
+
+\subsection{Accuracy across subgroups}
+
+The proposal planned to check performance across demographic subgroups in face content. None of
+our data has demographic labels: CIFAKE and GenImage contain objects and scenes, and the
+FaceForensics++ release has no age, gender or skin-tone annotations (and its frames were never
+extracted). We did not infer such labels from appearance. Across the subgroups we do have, the
+image sources, ResNet-50's false positive rate is 1.3\% on CIFAKE but 10.8\% (4 of 37) on
+GenImage BigGAN real photos, a difference that is suggestive but based on very few images.
+
+\subsection{Model comparison}
+
+ResNet-50 leads on clean in-distribution accuracy, false positives and the shared Midjourney
+holdout. Our experiment therefore does not reproduce the expected cross-generator advantage of
+frozen CLIP features. CLIP instead loses less accuracy under resizing and cropping, while
+ResNet-50 fares better under extreme JPEG. Low-level cue dependence is one possible explanation,
+not a mechanism established by these tests. The evidence supports ResNet-50 as the image-demo
+default, with CLIP retained for comparisons involving processing. Neither model establishes
+general reliability across unseen generators.
+
+% ============================================================================
+\section{Discussion}
+\subsection{Demo application}
+
+The demo uses FastAPI and an HTML/CSS/JavaScript interface with upload validation,
+loading/error states, estimated scores and limitations. Image inference runs outside the event
+loop, serializing access to the shared model. Both architectures use the evaluation transforms
+and $P(\mathrm{fake})=\mathrm{softmax}(\mathrm{logits})_1$. Missing weights return an unavailable
+state; an explicit demonstration mode labels its fixed 0.75 score as a placeholder.
+
+The video path accepts clips up to 30 seconds, samples approximately one frame per second and
+computes either the mean frame score or the mean of the largest $k$ scores. The API and offline
+scorer share this aggregation. Integration checks compare real image and short synthetic-video
+HTTP responses with direct model inference using the same checkpoint digest, including both
+pooling methods and invalid-file errors. This verifies plumbing, not video detection accuracy.
+The deployment checkpoint was recreated locally because the original benchmark weights were
+unavailable; its identity and separate evaluation are distinct from this report's benchmark tables.
+
+% ============================================================================
+\subsection{Ethical and societal implications}
+
+\textbf{False positives and overreliance.} ResNet-50 flags 120 of 9,074 real test images (1.32\%)
+and CLIP 416 (4.58\%). A false accusation can harm creators or distort moderation decisions.
+These distribution-specific rates and uncalibrated softmax scores do not prove origin. The
+interface asks users to check provenance and other evidence; low scores do not prove
+authenticity. Human review and a way to contest errors remain necessary.
+
+\textbf{Arms race.} Both models lose over 26\pp{} on the shared unseen-generator test, and
+CLIP catches only 42.53\% of generated images in the larger holdout. As generators and editing
+practices change, deployment would need fresh independent evaluations and validation-based
+thresholds. Heavy JPEG can create false accusations, while cropping often lets fakes pass.
+
+\textbf{Bias.} No demographic annotations exist in the evaluated manifests, so we cannot claim
+equal performance by age, gender or skin tone. Source groups cannot substitute for demographic
+groups. ResNet-50's BigGAN-set real-image false-positive rate is 4/37 (10.81\%), versus
+116/9,000 (1.29\%) for CIFAKE, but the small group prevents a firm general claim. Fairness
+evaluation needs documented annotations and adequate independent samples, not sensitive
+attributes inferred from appearance.
+
+% ============================================================================
+\section{Conclusion and Future Work}
+
+Our clean test set is 99.2\% CIFAKE, and GenImage source comparisons have only 74 images each.
+We hold out one generator, apply distortions separately and use a fixed 0.5 threshold. CLIP's
+robustness comparison uses 2,000 images, and video detection accuracy remains unevaluated.
+ResNet-50 is stronger on clean and shared holdout tests; CLIP is more robust to resizing and
+cropping here. Both miss many unseen-generator fakes, limiting use to an advisory signal.
+Next steps are broader full-resolution training, several unseen generators and combined
+processing tests. Any calibration should use validation data, followed by a separate test.
+
+\section*{Team Contributions}
+The team's recorded task ownership was: Esemfon Edet Edet for ResNet-50 training and evaluation;
+Anish Jaiswal for dataset/preprocessing and CLIP experiments; Mark Oluoni for model-comparison,
+video and presentation work; and Shailesh Yadav for the FastAPI application, ethics and demo
+integration. Implementation completion and validation are documented in the repository.
+
+\paragraph{AI assistance disclosure.}
+With the instructor-approved project exception reported by the team, OpenAI Codex assisted
+with code, debugging, validation, report editing and presentation preparation. Benchmark numbers
+come from saved experiment outputs; synthetic tests and placeholder scores are not reported as
+detector accuracy. The team remains responsible for reviewing the work and the submission.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Additional robustness results}
+\label{sec:additional}
+
+The full sweep below supplements the representative conditions in the main text. Crop labels
+refer to retained area, not retained side length. Each distortion was applied independently.
+
+\begin{table}[H]
   \caption{Accuracy drop (percentage points) from the clean baseline under each distortion, both
   models on the same class-balanced 2{,}000-image subset of the test set. Clean accuracy: ResNet-50
   97.8\%, CLIP 94.8\%. Lower is better. Crops are resized back to the original size.}
-  \label{tab:robust}
+  \label{tab:robust-full}
   \centering
   \small
   \setlength{\tabcolsep}{4.2pt}
@@ -265,128 +403,11 @@ than ResNet?), so update this paragraph with the answer.}
   \end{tabular}}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/robustness_comparison.png}
   \caption{Accuracy drop per distortion for both models on the same 2{,}000 test images.}
   \label{fig:robust}
 \end{figure}
-
-We apply JPEG compression, a resize round trip (down to $S\times S$ pixels and back) and center
-crops to the original test images, before the normal preprocessing. ResNet-50 was evaluated on
-the full test set; CLIP is about 7$\times$ slower on our hardware, so we evaluated it on a seeded,
-class-balanced subset of 2{,}000 test images and compare both models on exactly those images
-(Table~\ref{tab:robust}, Figure~\ref{fig:robust}). The subset is representative: ResNet-50's drops
-on it match its full-test-set drops within 1.6 points for every setting.
-
-\textbf{Cropping hurts most.} A 50\% crop costs ResNet-50 37 points and CLIP 19. At 25\% both are
-close to chance. \textbf{Normal JPEG is harmless.} At quality 70--90, the range platforms commonly
-re-encode at, both models lose less than half a point. Only extreme compression (quality 10)
-causes large drops, and there CLIP is worse (28 vs.\ 16 points). \textbf{ResNet-50 is fragile to
-resampling.} Because 99\% of the test set is 32$\times$32, the resize test mostly up-samples and
-down-samples again, which removes almost no information, yet ResNet-50 loses 13--14 points against
-CLIP's 6. Fine-tuning end to end appears to make ResNet-50 depend on very low-level pixel
-statistics that resampling disturbs, while CLIP's features, learned from web images that have
-been resized and re-compressed many times, barely change. The same holds for mild crops (10--16
-vs.\ 2--5 points), which also involve a resize.
-
-Under resizing and cropping, both models fail by calling generated images real: real-image
-accuracy stays near or above its clean level (ResNet-50 98--100\%, CLIP 94--99\%, except ResNet-50
-at a 25\% crop) while fake-image accuracy drops.
-Heavy JPEG is different and produces errors in both directions, including more real photos
-flagged as fake. For resizing and mild crops, ROC-AUC stays at 0.98--0.99 for both models, so
-much of the loss comes from scores crossing the fixed threshold, and calibrating on processed
-images or training with these distortions would likely recover part of it.
-
-\subsection{Accuracy across subgroups}
-
-The proposal planned to check performance across demographic subgroups in face content. None of
-our data has demographic labels: CIFAKE and GenImage contain objects and scenes, and the
-FaceForensics++ release has no age, gender or skin-tone annotations (and its frames were never
-extracted). We did not infer such labels from appearance. Across the subgroups we do have, the
-image sources, ResNet-50's false positive rate is 1.3\% on CIFAKE but 10.8\% (4 of 37) on
-GenImage BigGAN real photos, a difference that is suggestive but based on very few images.
-
-\todo{\textbf{Mark (\#17):} model comparison write-up. The numbers are all in
-Tables~\ref{tab:indist}--\ref{tab:robust}. The discussion should say which model is better for
-what (ResNet-50 for clean, known-generator images; CLIP under resizing and cropping) and include
-the ResNet-50 holdout result once it exists. Keep it to about half a page.}
-
-% ============================================================================
-\section{Demo application}
-
-The demonstration uses FastAPI with an HTML/CSS/JavaScript interface. Users upload an image
-and receive an estimated probability of AI generation, a loading/error state and a statement
-of the detector's limits. The backend validates image contents and bounds upload size and
-decoded dimensions. Inference runs outside the event loop, using the same deterministic
-preprocessing and checkpoint validation as the evaluation pipeline, with serialized model access.
-
-Both architectures are supported, with $P(\mathrm{fake}) = \mathrm{softmax}(\mathrm{logits})_1$.
-CLIP is the provisional default because it better tolerates resizing and cropping; ResNet-50
-remains better on clean images. This preference does not settle the incomplete unseen-generator
-comparison. Trained checkpoints are distributed separately and were unavailable in the app
-implementation environment, so real-checkpoint inference remains unverified. Missing weights
-produce an unavailable response. An explicit demo mode returns a fixed 0.75, clearly labeled
-as a placeholder rather than a model prediction.
-
-An experimental video path accepts clips up to 30 seconds, samples approximately one frame per
-second and averages either all frame probabilities or the highest $k$. These settings await
-comparison with the team's video scorer. The integration has not been evaluated on a video
-benchmark; successful uploads and synthetic plumbing tests are not evidence of detection accuracy.
-
-% ============================================================================
-\section{Ethical and societal implications}
-
-\textbf{False positives.} Incorrectly labeling a real image can damage a creator's reputation
-or influence moderation and academic decisions. Of the same 9,074 real test images, ResNet-50
-flagged 120 (1.32\%) and CLIP flagged 416 (4.58\%) as generated. High aggregate accuracy does
-not justify treating either detector as proof of fabrication. Heavy JPEG also creates false
-accusations, whereas cropping and unseen generators more often allow generated images to pass
-as real. These rates describe this test distribution and threshold, not arbitrary social-media uploads.
-
-\textbf{The arms race.} CLIP's accuracy fell from 95.34\% in distribution to 65.32\% on 6,000
-held-out Midjourney images; it caught only 42.53\% of the generated images there. A detector
-can become less useful as generators and editing practices change. One held-out generator
-cannot establish robustness to future generators, and ResNet-50's holdout evaluation remains
-incomplete. Deployment would require continued independent evaluation on contemporary generators
-and combined transformations, with thresholds selected using validation data rather than test outcomes.
-
-\textbf{Bias and coverage.} The evaluated manifests have no demographic labels, and no
-face-video benchmark was evaluated. We cannot claim equal performance across age, gender or
-skin-tone groups, or use source-dataset groups as demographic substitutes. Source-level results
-still suggest coverage concerns: ResNet-50 flagged 4 of 37 BigGAN-set real photographs (10.81\%),
-versus 116 of 9,000 CIFAKE real images (1.29\%); the former sample is too small for a firm
-general claim. Since 99.2\% of test images are CIFAKE, overall accuracy mostly measures that
-source. Fairness evaluation would need documented annotations, adequate independent samples
-and uncertainty estimates, rather than sensitive attributes guessed from appearance.
-
-\textbf{Overreliance.} Softmax scores are not necessarily calibrated on arbitrary uploads.
-The interface therefore describes them as estimates and explains that processing and unseen
-generators can cause errors. A low score does not prove authenticity; a high score should not
-alone trigger an accusation or consequential decision. Users should check provenance and other
-evidence. Placeholder scores are explicitly marked, and missing weights never silently produce
-a fabricated prediction. Video aggregation is labeled experimental. Disclosures support informed
-use but do not replace human review and an opportunity to contest a false positive.
-
-% ============================================================================
-\section{Limitations and conclusion}
-
-\textbf{Limitations.} (1) The training and test data are 99\% CIFAKE at 32$\times$32, so
-in-distribution numbers mostly describe tiny, up-sampled images, and GenImage results rest on 74
-images per generator. (2) We test a single unseen generator. (3) Robustness was measured only
-in-distribution, with one distortion at a time, while real platforms combine several. CLIP's
-robustness numbers come from a 2{,}000-image subset (about $\pm$1--2 points). (4) All results use
-a fixed 0.5 threshold. (5) Video detection was not evaluated.
-
-\textbf{Conclusion.} A fine-tuned ResNet-50 is the more accurate detector on images like those it
-was trained on, but a frozen-CLIP linear probe is about twice as robust to the resizing and
-cropping that social platforms apply. Neither model is reliable on a generator it has not seen:
-CLIP catches fewer than half of Midjourney images. A detector like this is useful as one signal
-among several (alongside provenance standards such as content credentials), and it should present
-a probability with clear limits rather than a verdict. Training on more diverse, full-resolution
-generators and with compression and resizing augmentation are the most direct next steps.
-
-\bibliographystyle{plainnat}
-\bibliography{references}
 
 \end{document}

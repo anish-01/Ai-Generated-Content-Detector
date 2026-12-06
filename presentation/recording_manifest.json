@@ -1,0 +1,16 @@
+{
+  "recording_directory": "recordings",
+  "rubric": {
+    "minimum_seconds": 900,
+    "maximum_seconds": 1200,
+    "maximum_bytes": 500000000,
+    "format": "MP4 or MOV"
+  },
+  "segments": [
+    {"file": "01_anish_intro_data.mp4", "slides": "1-5", "target_seconds": 285},
+    {"file": "06_esemfon_methods_results.mp4", "slides": "6-9", "target_seconds": 310},
+    {"file": "10_mark_error_analysis.mp4", "slides": "10", "target_seconds": 90},
+    {"file": "11_shailesh_demo_ethics.mp4", "slides": "11-13", "target_seconds": 270},
+    {"file": "14_mark_conclusion.mp4", "slides": "14-15", "target_seconds": 70}
+  ]
+}

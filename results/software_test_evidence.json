@@ -1,0 +1,13 @@
+{
+  "tests_run": 165,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "passed": true,
+  "scope": "Full suite in the actual repository with recovered data, saved benchmark outputs, and final recreated checkpoint",
+  "checkpoint_sha256": "a6d7345892a29ca6da813cb99e2662c5d6cce33943f7443dc7c7f104ed9086f5",
+  "dependency_check": "No broken requirements found",
+  "javascript_syntax": "passed",
+  "git_diff_check": "passed",
+  "note": "Synthetic video fixtures test software only; they do not establish video detection accuracy."
+}

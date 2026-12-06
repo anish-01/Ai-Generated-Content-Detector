@@ -1,0 +1,15 @@
+{
+  "verified_images": 121500,
+  "missing": 0,
+  "mismatched": 0,
+  "split_regeneration": false,
+  "cifake_source": "https://github.com/jordan-bird/CIFAKE-Real-and-AI-Generated-Synthetic-Images",
+  "genimage_source": "https://huggingface.co/datasets/nebula/GenImage-arrow",
+  "manifest_sha256": {
+    "excluded.csv": "dea897086f1cd21ca7845551bf5cf85c33f92e6df822fa7a4935ccc983cd62bc",
+    "val.csv": "bfa9a5fcb6eafc9e54849b019617d52fc73006f46b25aebf3088ce1c76d6c3b5",
+    "test.csv": "56d084329b88352066f53b15b9632ea890b8a2415e325da7503b5a97154395ef",
+    "train.csv": "f7c58e92737c178a3fd23284b74c6c203f61acab6e02679084be16d3d1572c1a",
+    "cross_generator_test.csv": "d35e4bdc85941003a445cbafb457486e7a384b203ceef208f8b0c043227fa3d5"
+  }
+}

@@ -1,0 +1,2 @@
+model,status,test_images,real_images,fake_images,accuracy,roc_auc,checkpoint,checkpoint_md5,checkpoint_epoch,architecture,test_manifest,test_fingerprint,device,notes
+resnet50,evaluated,18148,9074,9074,0.980053,0.998124,output/deployment/resnet50_best.pth,820a26e4b80a3fee973e03fd852e6a5a,3,resnet50,splits/test.csv,3d26f4af18594018003f4d09155fb04a,mps,

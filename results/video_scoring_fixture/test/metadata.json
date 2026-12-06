@@ -1,0 +1,21 @@
+{
+  "split": "test",
+  "manifest_sha256": "e751c0679ffacf87630864bee272e7f8c28e5f4eddb80fab27f2e6b5962c55fc",
+  "model": "provided_frame_scores",
+  "checkpoint_sha256": null,
+  "model_identifier": "synthetic_average_pixel_brightness_not_a_detector",
+  "is_placeholder": false,
+  "selection": {
+    "selected_on": "val",
+    "criterion": "lowest_log_loss",
+    "method": "mean",
+    "top_k": 1,
+    "validation_sources": [
+      "val-bright",
+      "val-dark"
+    ],
+    "validation_manifest_sha256": "e751c0679ffacf87630864bee272e7f8c28e5f4eddb80fab27f2e6b5962c55fc",
+    "model_identifier": "synthetic_average_pixel_brightness_not_a_detector"
+  },
+  "note": "Metrics characterize only this labelled manifest, not arbitrary videos."
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "demo-real.jpg",
+    "source_path": "data/genimage/biggan/real/ILSVRC2012_val_00000131.JPEG",
+    "label": 0,
+    "md5": "0e269a31d8b6b4cb407b440834a4f0da",
+    "selection": "first matching row in the committed test manifest; no model score used for selection"
+  },
+  {
+    "asset": "demo-generated.png",
+    "source_path": "data/genimage/biggan/fake/004_biggan_00143.png",
+    "label": 1,
+    "md5": "0f2d6bbc81fd44ee8139005035c1e17a",
+    "selection": "first matching row in the committed test manifest; no model score used for selection"
+  }
+]

@@ -12,8 +12,7 @@ under `presentation/recordings/`:
 |---|---|---|
 | `01_anish_intro_data.mp4` | 1–5 | 4:45 |
 | `06_esemfon_methods_results.mp4` | 6–9 | 5:10 |
-| `10_mark_error_analysis.mp4` | 10 | 1:30 |
-| `11_shailesh_demo_ethics.mp4` | 11–13 | 4:30, including the live demo |
+| `10_shailesh_demo_ethics.mp4` | 10–13 | 6:00, including the live demo |
 | `14_mark_conclusion.mp4` | 14–15 | 1:10 |
 
 The total target is **17:05**. Edit the manifest if the actual filenames use MOV

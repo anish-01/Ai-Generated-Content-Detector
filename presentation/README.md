@@ -30,12 +30,15 @@ Use these filenames, or update the assembly manifest to match your actual names:
 |---|---|---|---|---|
 | 1 | `01_anish_intro_data.mp4` | Anish | 1–5 | 4:45 |
 | 2 | `06_esemfon_methods_results.mp4` | Esemfon | 6–9 | 5:10 |
-| 3 | `10_mark_error_analysis.mp4` | Mark | 10 | 1:30 |
-| 4 | `11_shailesh_demo_ethics.mp4` | Shailesh | 11–13 | 4:30 |
-| 5 | `14_mark_conclusion.mp4` | Mark | 14–15 | 1:10 |
+| 3 | `10_shailesh_demo_ethics.mp4` | Shailesh | 10–13 | 6:00 |
+| 4 | `14_mark_conclusion.mp4` | Mark | 14–15 | 1:10 |
 
-These speaker assignments follow the work areas in the issue tracker. Adjust
-them if the team agrees on a different division. Every speaker must review the
+This is the split the team agreed on:
+
+- **Anish**, slides 1–5: introduction, motivation, related work, project objectives and dataset preparation.
+- **Esemfon**, slides 6–9: model architecture, implementation, evaluation setup and results.
+- **Shailesh**, slides 10–13: error analysis, app demo with image/video uploads, limitations, ethics, contributions and reproducibility.
+- **Mark**, slides 14–15: conclusion, future work and references. Every speaker must review the
 claims they present. The contribution table describes tracker work areas and
 explicitly identifies the final AI-assisted integration; it does not assert
 that every teammate independently wrote the final generated material.

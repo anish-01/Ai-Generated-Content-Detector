@@ -141,6 +141,11 @@ class InDistReferenceTest(unittest.TestCase):
     def test_unevaluated_model_has_no_reference(self):
         self.assertIsNone(xg.in_dist_reference("resnet50", self.results, self.splits))
 
+    def test_reference_from_another_checkpoint_is_refused(self):
+        self.assertIsNone(xg.in_dist_reference(
+            "clip_linear", self.results, self.splits,
+            expected_checkpoint_md5="different-checkpoint"))
+
     def test_summary_mismatch_is_caught(self):
         summ = dict.fromkeys(ev.SUMMARY_FIELDS, "")
         summ.update(model="clip_linear", status="evaluated", test_images=6, accuracy=0.99, roc_auc=0.9)

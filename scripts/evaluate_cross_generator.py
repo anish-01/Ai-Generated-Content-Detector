@@ -155,7 +155,7 @@ def build_sets(args):
 
 # ---------------------------------------------------------------- in-distribution reference
 
-def in_dist_reference(model, results_dir, splits_dir):
+def in_dist_reference(model, results_dir, splits_dir, expected_checkpoint_md5=None):
     """Accuracy on all of test.csv and on its GenImage part, recomputed from
     issue #13's saved per-image predictions. None if the model wasn't evaluated."""
     preds_csv = results_dir / "in_distribution_predictions.csv"
@@ -167,6 +167,8 @@ def in_dist_reference(model, results_dir, splits_dir):
                      if r["model"] == model and r["status"] == "evaluated"), None)
     if summ is None:
         return None
+    if expected_checkpoint_md5 is not None and summ.get("checkpoint_md5") != expected_checkpoint_md5:
+        return None  # Never compare a new deployment run against another checkpoint.
     source = {ev.rel(r["path"]): r.get("source_dataset") for r in read_index(splits_dir / "test.csv")}
     y, yhat, is_gi = [], [], []
     with open(preds_csv) as f:
@@ -280,6 +282,7 @@ def parse_args(argv=None):
     ap.add_argument("--splits-dir", type=Path, default=ROOT / "splits")
     ap.add_argument("--genimage-index", type=Path, default=ROOT / "data" / "genimage" / "index.csv")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
+    ap.add_argument("--reference-results-dir", type=Path, help="in-distribution results for this exact checkpoint; defaults to --results-dir")
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--device", default="auto", help="auto, cuda, mps or cpu")
@@ -309,13 +312,12 @@ def main(argv=None):
 
     results = read_results(results_csv)
     ckpt_paths = {"resnet50": args.resnet_checkpoint, "clip_linear": args.clip_checkpoint}
-    # the in-distribution reference always comes from the real results/, even for smoke runs
-    ref_dir = ROOT / "results"
+    # Keep recreated runs separate from historical benchmark checkpoints.
+    ref_dir = args.reference_results_dir or out
 
     for name in args.models:
         path = ckpt_paths[name]
         print(f"\n== {name}: {ev.rel(path)}")
-        ref = in_dist_reference(name, ref_dir, args.splits_dir)
         try:
             model, _ = ev.LOADERS[name](path, device)
         except ev.CheckpointError as e:
@@ -331,8 +333,9 @@ def main(argv=None):
             ev.write_csv(results_csv, FIELDS, results)
             continue
         md5 = ev.file_md5(path)
+        ref = in_dist_reference(name, ref_dir, args.splits_dir, expected_checkpoint_md5=md5)
         if ref is None:
-            print("  note: no issue #13 in-distribution result for this model yet, drops left empty")
+            print("  note: no matching-checkpoint in-distribution result in the reference directory; drops left empty")
 
         for s, (rows, distortion) in sets.items():
             fp = ev.rows_fingerprint(rows)

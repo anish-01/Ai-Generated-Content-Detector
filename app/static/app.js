@@ -82,8 +82,10 @@ form.addEventListener("submit", async (event) => {
   input.disabled = true;
   result.setAttribute("aria-busy", "true");
   result.replaceChildren(paragraph(video ? "Sampling frames and analyzing your video…" : "Analyzing your image…"));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 180000);
   try {
-    const response = await fetch(endpoint, { method: "POST", body });
+    const response = await fetch(endpoint, { method: "POST", body, signal: controller.signal });
     let data;
     try { data = await response.json(); }
     catch { throw new Error("The server returned an unreadable response. Please try again."); }
@@ -104,8 +106,9 @@ form.addEventListener("submit", async (event) => {
     nodes.push(paragraph(data.disclaimer, "hint"));
     result.replaceChildren(...nodes);
   } catch (error) {
-    result.replaceChildren(paragraph(error.message || "Could not reach the server. Please try again.", "error"));
+    result.replaceChildren(paragraph(error.name === "AbortError" ? "Analysis took too long. Try a smaller file." : error.message || "Could not reach the server. Please try again.", "error"));
   } finally {
+    clearTimeout(timeout);
     busy = false;
     input.disabled = false;
     button.disabled = !ready;

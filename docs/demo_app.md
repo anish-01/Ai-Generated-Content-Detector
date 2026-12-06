@@ -12,14 +12,18 @@ python -m uvicorn app.main:app --reload
 Open <http://127.0.0.1:8000>. API docs are at <http://127.0.0.1:8000/docs>.
 `/health` reports model readiness.
 
-The default is `clip_linear`, following the issue #20 discussion and the
-resizing/cropping results in `docs/robustness_summary.md`. This is provisional
-pending Mark's #17 comparison. ResNet has higher clean accuracy and its
-unseen-generator evaluation is incomplete; CLIP is not a universal winner.
+The default is `resnet50`. The team's recorded checkpoint has higher clean test
+accuracy (98.15% versus 95.34%) and higher accuracy on the same 500-image
+Midjourney holdout (71.8% versus 64.4%). CLIP is more robust to resizing and
+cropping, so both architectures remain selectable. The default does not imply
+reliability on arbitrary uploads. If the missing weights are recreated locally,
+the new checkpoint needs its own verification and must not inherit the original
+checkpoint's benchmark numbers without evaluation.
 
-Get `clip_linear_best.pth` from Anish and place it in `checkpoints/`.
-CLIP's frozen encoder weights must also be available to `open_clip` (its first
-load may download them). Restart after installing weights. Do not commit them.
+Place the selected `resnet50_best.pth` in `checkpoints/`, or set an explicit
+checkpoint path below. For CLIP, `clip_linear_best.pth` and the frozen encoder
+weights must both be available to `open_clip` (its first load may download the
+encoder). Restart after installing weights. Do not commit the large weights.
 
 ```bash
 # Explicit placeholder demo, never represented as real inference:
@@ -28,7 +32,7 @@ DETECTOR_MODEL=demo python -m uvicorn app.main:app --reload
 # Real CLIP with an optional custom checkpoint:
 DETECTOR_MODEL=clip_linear DETECTOR_CHECKPOINT=/path/to/clip_linear_best.pth python -m uvicorn app.main:app --reload
 
-# Real ResNet, if its checkpoint is supplied:
+# Real ResNet (the default), if its checkpoint is supplied:
 DETECTOR_MODEL=resnet50 python -m uvicorn app.main:app --reload
 ```
 
@@ -36,6 +40,11 @@ DETECTOR_MODEL=resnet50 python -m uvicorn app.main:app --reload
 then CPU). Invalid or missing checkpoints produce an unavailable state and 503
 prediction responses, never a silent placeholder fallback. Details go to the
 server log.
+
+Successful readiness and prediction responses include `checkpoint_sha256`, so a
+recording or verification run can identify exactly which weights it used.
+Unexpected model inference failures return a JSON 503 response rather than an
+HTML traceback or a fabricated prediction.
 
 ## API and scoring
 
@@ -45,6 +54,8 @@ server log.
 - `pooling=mean`: average all sampled frame probabilities.
 - `pooling=topk&top_k=5`: average the five largest frame probabilities, or all
   available scores if fewer than five exist. Valid k: 1–30.
+- Both methods use the reusable `app.video.pool_scores` function. The offline
+  evaluator and HTTP API share this implementation.
 - Sampling is approximately one frame per second (`round(fps)` interval), up
   to 30 frames. Frames are scored one at a time with the image model's exact
   evaluation transform, without keeping the whole clip in memory.
@@ -62,6 +73,7 @@ limit, timeouts and concurrency/resource limits. This is a local research demo.
 
 ```bash
 python -B -m unittest discover -s tests -p test_app.py -v
+python -B -m unittest discover -s tests -p test_video.py -v
 node --check app/static/app.js
 curl -i -F 'file=@/path/to/image.png' http://127.0.0.1:8000/predict
 curl -i -F 'file=@/path/to/short.mp4' 'http://127.0.0.1:8000/predict/video?pooling=mean'
@@ -73,12 +85,10 @@ semantics, invalid/empty/oversize files, missing checkpoints, actual generated
 short-video decoding, pooling and inference softmax behavior. Generated clips
 and tiny test models only verify plumbing, not detection accuracy.
 
-Implementation verification: 18 app tests passed; JavaScript syntax check passed.
-Browser checks in explicit demo mode passed for an image upload and a generated
-two-second video using both mean and top-k pooling, with the placeholder and
-experimental-video notices visible. No browser console errors were observed.
-No real checkpoint was used. No LaTeX compiler is installed in this environment,
-so full PDF rendering and the final nine-page main-text check remain unverified.
+The earlier browser checks used explicit demo mode and a generated two-second
+video with both pooling methods. Those were plumbing checks, not evidence of
+model accuracy. The current test suite also checks inference failures, nonfinite
+model outputs, video grouping, source leakage and validation-only method choice.
 
 Real-model checks still required:
 
@@ -86,16 +96,42 @@ Real-model checks still required:
    `is_placeholder: false`.
 2. Upload a real and a generated image; compare app scores with the evaluation
    loader using identical weights and preprocessing.
-3. Upload a short video; compare pooling with Mark's #18 scorer.
+3. Upload a short video; compare pooling with the shared offline scorer.
 4. Capture a real browser walkthrough; do not present demo scores as predictions.
+
+The real-checkpoint verifier starts a temporary HTTP server on CPU by default
+and compares its scores with direct inference using the same checkpoint:
+
+```bash
+python scripts/verify_app_e2e.py --checkpoint checkpoints/resnet50_best.pth \
+  --image /path/to/real.jpg --image /path/to/generated.jpg \
+  --output results/app_e2e.json
+```
+
+It exercises both image uploads and mean/top-k video uploads, checks error
+responses, rejects placeholders, and requires matching checkpoint SHA256 values.
+Its video fixture is synthetic motion made from the input images. This verifies
+the complete HTTP path but does not measure video detection accuracy. An
+already-running server can be checked with `--base-url http://127.0.0.1:8000`.
+The temporary server chooses an available localhost port and uses CPU inference
+with two threads by default to reduce contention with training. Readiness polls
+have short timeouts, and the verifier terminates its own server after finishing.
+
+## Video-level comparison (#18)
+
+`scripts/evaluate_video.py` compares both pooling methods on labelled videos or
+precomputed per-frame scores. It groups by video rather than treating related
+frames as independent samples. See [video scoring](video_scoring.md) for the
+manifest contract, validation-only selection and test-set leakage checks.
 
 ## Assignment status and blockers
 
 | Task | Implementation | Remaining dependency |
 |---|---|---|
 | #19 UI | Upload, score, loading/errors, accessibility, disclaimer | Review the completed UI |
-| #20 model | Both validated loaders integrated; shared transforms; no fallback | Anish's checkpoint/encoder weights, Mark's #17 selection, real inference verification |
-| #21 video | Bounded decoding and experimental mean/top-k | Mark's #18 sampling/pooling contract and comparison; real model/video verification |
+| #20 model | Both validated loaders integrated; ResNet default based on updated comparison; checkpoint identity; no fallback | Selected checkpoint and its own real inference verification |
+| #18 video scorer | Shared mean/top-k scorer and offline comparison with validation-only selection | Labelled independent validation/test video data for accuracy comparison |
+| #21 video | Bounded decoding and shared mean/top-k integration | Real model/video verification; benchmark accuracy remains unmeasured |
 | #27 ethics | Actual-results section in `report/main.tex` | Final report compilation and page-limit review |
 | #28 narration | Script in `docs/presentation_narration.md` | Shailesh's on-camera recording; confirm Canvas time limit |
 
@@ -108,8 +144,10 @@ dependencies and real-model validation remain outstanding.
   ResNet 120/9,074 real images (1.32%); CLIP 416/9,074 (4.58%).
 - `results/in_distribution_evaluation.csv`: clean accuracy 98.15% ResNet,
   95.34% CLIP; CIFAKE is 18,000/18,148 test images (99.2%).
-- `results/cross_generator_evaluation.csv`, `holdout_full`: CLIP 65.32% accuracy
-  and 42.53% fake recall on 6,000 Midjourney images; ResNet holdout pending.
+- `results/cross_generator_evaluation.csv`, `holdout`: ResNet 71.8% and CLIP
+  64.4% on the same 500 images. `holdout_full`: CLIP 65.32% accuracy and 42.53%
+  fake recall on 6,000 Midjourney images. Compare the same-size holdouts when
+  drawing a model-versus-model conclusion.
 - `docs/subgroup_accuracy_report.md`: no demographic labels; ResNet false
   positives on BigGAN-set reals 4/37, CIFAKE 116/9,000. These source groups
   cannot establish demographic fairness; the BigGAN sample is small.

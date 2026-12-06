@@ -1,5 +1,13 @@
 # In-distribution evaluation report (issue #13)
 
+> **Current status:** the historical audit below records an earlier CLIP
+> checkpoint blocker. The saved results now contain both benchmark models:
+> ResNet-50 accuracy 98.15%, ROC-AUC 0.998427; CLIP accuracy 95.34%, ROC-AUC
+> 0.990546 on the same 18,148 images. See `results/in_distribution_evaluation.csv`
+> and [the current model comparison](model_comparison.md). Missing local
+> checkpoint files still affect rerunning inference, not the existence of these
+> recorded benchmark results. Recreated deployment checkpoints need separate evaluation.
+
 **Task:** run both models (fine-tuned ResNet-50 and the frozen-CLIP linear classifier)
 on the in-distribution test set and record accuracy and ROC-AUC for each.
 

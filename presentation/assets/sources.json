@@ -1,0 +1,17 @@
+{
+  "motivation_real": {
+    "source": "data/genimage/midjourney/real/ILSVRC2012_val_00000008.JPEG",
+    "label": "0",
+    "asset": "motivation_real.JPEG"
+  },
+  "motivation_fake": {
+    "source": "data/genimage/midjourney/fake/0_midjourney_197.png",
+    "label": "1",
+    "asset": "motivation_fake.png"
+  },
+  "data_example": {
+    "source": "data/cifake/test/FAKE/0 (5).jpg",
+    "label": "1",
+    "asset": "data_example.jpg"
+  }
+}

@@ -1,0 +1,5 @@
+video_id,source_video,label,split,method,sampled_frames,p_fake
+val-bright,val-bright,1,val,mean,2,0.8823529411764706
+val-dark,val-dark,0,val,mean,2,0.47058823529411764
+val-bright,val-bright,1,val,topk,2,0.9411764705882353
+val-dark,val-dark,0,val,topk,2,0.9019607843137255

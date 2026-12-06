@@ -1,45 +1,60 @@
-# Final report (#24)
+# Final report
 
-NeurIPS 2026 format (official `neurips_2026.sty`, `[preprint]` option so our names show and there are no line numbers; the footer is swapped for the course name).
+The report follows the official CSCE 4201 final-project template obtained from
+the course: NeurIPS 2026 preprint style, **4–6 pages of main text**, excluding
+references and the optional appendix. Do not alter the style file, margins,
+fonts, font sizes or line spacing to force a page count. The course deadline is
+December 7, 2026 at 11:59 p.m.
 
-## Building it
+## Source and build
 
-No LaTeX needed locally. Easiest is Overleaf:
+The report keeps the six required sections: Introduction, Background and Related
+Work, Approach, Experiments and Results, Discussion, and Conclusion and Future
+Work. It includes Team Contributions and an explicit approved-AI-assistance
+disclosure. The abstract is within the course's 150–250-word range.
 
-1. Zip this `report/` folder (or download the repo zip and grab `report/`).
-2. Overleaf → New Project → Upload Project → pick the zip.
-3. Make sure the main document is `main.tex` (Menu → Main document). Compiler: pdfLaTeX.
+```bash
+cd report
+latexmk -pdf main.tex
+# Or, with Tectonic:
+tectonic main.tex
+```
 
-Or locally with any TeX install: `latexmk -pdf main.tex`.
+For Overleaf, upload this directory and choose `main.tex` as the main document.
+The source requires `amsmath` for its equations. Bibliography entries are in
+`references.bib`; figures are copied from recorded experiment outputs.
 
-## What's left (red TODO boxes in the PDF)
+## Results and scope
 
-Everything from our eval results is already in, with the real numbers (#13, #14, #15, #16, #22). These sections still need their owner:
+The main report contains clean-model results, the paired official Midjourney
+comparison (ResNet 71.8%, CLIP 64.4%), and a compact matched-subset robustness
+table. The complete 13-condition robustness sweep and figure are in the optional
+appendix. Crop percentages in that experiment mean retained **area**.
 
-| section | who | issue |
-|---|---|---|
-| ResNet-50 row in the cross-generator table + one paragraph | Esemfon / Anish | #15 (needs `resnet50_best.pth`) |
-| Model comparison discussion (~half a page) | Mark | #17 |
-| Video data sentence (or say video wasn't evaluated) | Mark | #5 / #6 / #18 |
-| Demo application section | Shailesh, Mark | #19, #20, #21, #25 |
-| Ethics section | Shailesh | #27 |
+The original recorded benchmark results are distinct from any newly recreated
+deployment checkpoint. Update the app paragraph only after actual checkpoint
+and browser tests have passed; do not transfer original accuracy claims to new
+weights without evaluating them. Video aggregation tests establish plumbing,
+not video benchmark accuracy.
 
-Each red box says what goes there. Delete the box once it's filled in. **The submitted PDF should have no red text.**
+## Verified PDF
 
-When the ResNet holdout result lands, rerun `python scripts/evaluate_cross_generator.py --models resnet50` and copy the new `results/cross_generator_accuracy.png` into `report/figures/`.
+`final_report.pdf` was compiled from the course style and visually inspected on
+every page: six pages of main text, one page of references, and one appendix
+page. No unresolved citations or clipped figures were found. The three teammate
+email placeholders remain at the user's request.
 
-## Before submitting (#23)
+## Before submitting
 
-- [ ] no red TODO boxes left (search the PDF for "TODO")
-- [ ] main text (everything before References) is **9 pages or fewer**. References don't count.
-- [ ] every table/figure is referenced in the text and readable when printed
-- [ ] numbers match `results/*.csv` (all of them come from there right now)
-- [ ] margins untouched (don't change `\textwidth`, font sizes or spacing; that's what the NeurIPS style checks)
-- [ ] references compile with no `??` (run BibTeX: Overleaf does this automatically)
-
-## Files
-
-- `main.tex`: the paper
-- `references.bib`: all citations (the proposal's 7 + ResNet, ImageNet, CIFAR-10, Stable Diffusion, BigGAN, OpenCLIP)
-- `neurips_2026.sty`: official style file from neurips.cc, unmodified
-- `figures/`: copies of `results/cross_generator_accuracy.png` and `results/robustness_comparison.png`
+- Replace the three author `[email here]` placeholders requested by the user.
+  Shailesh's supplied address is already present; no other addresses were invented.
+- Compile the final source and verify 4–6 main-text pages; references and appendix
+  do not count. Recheck after author and final app-status edits.
+- Render and inspect every PDF page for clipped tables, unreadable labels,
+  unresolved citations and missing figures.
+- Verify the 500-image holdout comparison uses the same images; the 6,000-image
+  and JPEG-control runs are CLIP-only.
+- Keep the truthful AI-assistance disclosure. The user reported instructor
+  approval under the project exception; the team is responsible for final review.
+- Upload the reviewed PDF and required presentation video to Canvas. The repo
+  does not itself establish that a submission occurred.

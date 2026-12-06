@@ -1,0 +1,27 @@
+{
+  "report": "report/final_report.pdf",
+  "sha256": "036716172e55b5205d2c4593cce6f3a1db7cea44f671c6981e28a8b2e4a6a829",
+  "pages": 8,
+  "main_text_pages": 6,
+  "references_pages": [
+    7
+  ],
+  "appendix_pages": [
+    8
+  ],
+  "visually_inspected_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "requested_email_placeholders": 3,
+  "shailesh_email": "shaileshyadav@my.unt.edu",
+  "unresolved_citation_markers": 0,
+  "original_course_style_unmodified": true,
+  "canvas_uploaded": false
+}

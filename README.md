@@ -4,9 +4,63 @@ A lightweight detector for AI-generated images and video on social media — com
 ## Setup
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+# Exact tested macOS/Python 3.14 environment: requirements-lock.txt
 ```
+
+## Demo application
+
+```bash
+python -m uvicorn app.main:app --reload
+# Explicit UI-only demo with clearly labeled fixed placeholder scores:
+DETECTOR_MODEL=demo python -m uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. The default ResNet-50 detector requires
+`checkpoints/resnet50_best.pth`. Install the separately supplied deployment
+checkpoint or recreate it using the training instructions below. Without weights,
+the app reports unavailable instead of inventing a prediction.
+It supports image uploads and experimental short-video mean/top-k aggregation.
+See [demo setup, tests and blockers](docs/demo_app.md) and
+[presentation narration](docs/presentation_narration.md).
+
+### Recreate a missing deployment checkpoint
+
+```bash
+python scripts/restore_training_data.py
+python scripts/split_datasets.py --verify-only
+python scripts/train_resnet50.py --results-dir results/retrained_resnet50
+```
+
+The recovery script verifies every image against the committed MD5 manifests and
+keeps the existing train/validation/test boundaries. It uses CIFAKE's authors'
+GitHub archive because the older Kaggle API endpoint currently returns 404.
+Training selects the best epoch using validation loss. Test images and the
+Midjourney holdout are not used for fitting or model selection.
+
+A recreated checkpoint is a new model run, even with the same configuration.
+The team's historical benchmark tables retain their original checkpoint identity.
+Store new training/evaluation results in a separate directory and verify the app:
+
+```bash
+python scripts/verify_app_e2e.py --checkpoint checkpoints/resnet50_best.pth \
+  --image /path/to/real.jpg --image /path/to/generated.png \
+  --output results/app_e2e.json
+```
+
+The checkpoint's SHA256 is exposed by `/health` and prediction responses. The
+verification script compares actual image/video HTTP scores with direct inference.
+See [video scoring](docs/video_scoring.md) and [submission tools](docs/submission_tools.md).
+
+### Submission materials
+
+The course requires a 4–6 page main report (references/appendix excluded), the
+supplied 15-slide presentation template, and a 15–20 minute MP4/MOV below 500 MB.
+See `presentation/README.md` for scripts, recording order and current deliverables.
+Save the team's actual recording clips in `presentation/recordings/`; raw footage
+and generated video archives are excluded from Git.
 
 ## Data
 
@@ -21,7 +75,7 @@ This pulls from the [nebula/GenImage-arrow](https://huggingface.co/datasets/nebu
 
 Couple things to keep in mind:
 - The "real" half of every GenImage generator is ImageNet val photos, so the same real photo can show up under more than one generator. Dedupe on `source_name` when splitting so it doesn't leak between train and test.
-- Real images are JPEG and the fakes are PNG, so a model can cheat by picking up on JPEG artifacts. The robustness tests (JPEG compression on everything) should catch that.
+- Real images are JPEG and the fakes are PNG, so a model can exploit format artifacts. JPEG controls test sensitivity to this shortcut; they do not establish that the shortcut has been eliminated.
 
 ### FaceForensics++ frames
 
@@ -45,11 +99,13 @@ python scripts/check_cifake.py --seed 7   # different visual sample
 
 Downloads the public [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) zip to a temp file (no Kaggle login needed), reads the images straight from the zip without extracting them, then deletes it. It counts REAL/FAKE per split, opens every image, looks for duplicates, writes 20 REAL + 20 FAKE contact sheets to `docs/cifake_samples/`, and saves the results to `docs/cifake_audit.md`. Only needs Pillow (`pip install pillow`). Results: 50k/50k train, 10k/10k test, no corrupt files.
 
-For the train/val/test split the images need to be on disk:
+For the committed train/validation/test splits, use the manifest-preserving
+recovery command below. The older Kaggle download endpoint currently returns
+404; recovery uses the authors' CIFAKE archive and verifies the original hashes.
 
 ```bash
-curl -L -o /tmp/cifake.zip https://www.kaggle.com/api/v1/datasets/download/birdy654/cifake-real-and-ai-generated-synthetic-images
-mkdir -p data/cifake && unzip -q /tmp/cifake.zip -d data/cifake && rm /tmp/cifake.zip   # ~0.6 GB on disk
+python scripts/restore_training_data.py
+python scripts/split_datasets.py --verify-only
 ```
 
 ## Train / val / test split

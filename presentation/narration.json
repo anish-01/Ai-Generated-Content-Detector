@@ -134,11 +134,11 @@
     "slide": 13,
     "title": "Contributions and reproducibility",
     "seconds": 50,
-    "script": "The repository separates data preparation, models, evaluation scripts, the application, and the report. The team originally divided the data and CLIP work, ResNet and evaluation work, application and ethics work, and presentation and video coordination. The final integration also used OpenAI Codex assistance for implementation, tests, writing, and presentation preparation, under the user's review. That assistance is disclosed rather than presented as unaided work by an individual teammate. Reproduction requires the documented dependencies, the split manifests, and the trained checkpoint or a fresh training run. Because the original checkpoint files were not available locally, the deployment model was recreated separately. Its identity and verification results should stay distinct from the previously recorded benchmark results.",
+    "script": "Here’s who did what. Anish built the data pipeline and the CLIP model, and ran the cross-generator and robustness tests. Esemfon trained and evaluated ResNet-50 and checked accuracy across subgroups. Mark wrote the model comparison and coordinated the video. I built the upload app, connected the real model to it and wrote the ethics section. All our code is on GitHub, together with the data splits and the scripts that reproduce every number in this talk. We also want to be upfront: we used two AI coding assistants, OpenAI Codex and Claude, for parts of the code, testing, writing and these slides. Every result we showed comes from our own saved experiment runs. One more note: the original ResNet file wasn’t on the demo machine, so the app runs a retrained copy, and we keep its numbers separate from the benchmark results.",
     "sources": [
       "GitHub issue tracker and commit history",
       "README.md; docs/demo_app.md; final deployment verification artifacts",
-      "OpenAI Codex assistance during the final integration and presentation preparation."
+      "AI assistance: OpenAI Codex and Claude (code, tests, writing and slides)."
     ]
   },
   {

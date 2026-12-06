@@ -226,3 +226,19 @@ data/*
 checkpoints/
 features/
 results/*_smoke*
+
+# Local submission media and generated build intermediates.
+/output/
+presentation/recordings/*
+!presentation/recordings/.gitkeep
+presentation/.build/
+presentation/final-preview/
+presentation/template-preview/
+presentation/output/*.mp4
+presentation/output/*.mov
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.xdv

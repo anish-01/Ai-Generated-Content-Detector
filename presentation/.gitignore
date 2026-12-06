@@ -1,0 +1,8 @@
+.build/
+node_modules/
+template-preview/
+final-preview/
+recordings/*
+!recordings/.gitkeep
+output/*.mp4
+output/*.mov

@@ -1,0 +1,56 @@
+{
+  "result_kind": "synthetic_software_exercise_not_video_detection_accuracy",
+  "score_source": "synthetic_average_pixel_brightness_not_a_detector",
+  "passed": true,
+  "checks": [
+    {
+      "video_id": "val-dark",
+      "frame_scores": [
+        0.0392156862745098,
+        0.9019607843137255
+      ],
+      "mean": 0.47058823529411764,
+      "topk_1": 0.9019607843137255
+    },
+    {
+      "video_id": "val-bright",
+      "frame_scores": [
+        0.8235294117647058,
+        0.9411764705882353
+      ],
+      "mean": 0.8823529411764706,
+      "topk_1": 0.9411764705882353
+    },
+    {
+      "video_id": "test-dark",
+      "frame_scores": [
+        0.0784313725490196,
+        0.8627450980392157
+      ],
+      "mean": 0.47058823529411764,
+      "topk_1": 0.8627450980392157
+    },
+    {
+      "video_id": "test-bright",
+      "frame_scores": [
+        0.7450980392156863,
+        0.9411764705882353
+      ],
+      "mean": 0.8431372549019608,
+      "topk_1": 0.9411764705882353
+    }
+  ],
+  "selected_on_validation": {
+    "selected_on": "val",
+    "criterion": "lowest_log_loss",
+    "method": "mean",
+    "top_k": 1,
+    "validation_sources": [
+      "val-bright",
+      "val-dark"
+    ],
+    "validation_manifest_sha256": "e751c0679ffacf87630864bee272e7f8c28e5f4eddb80fab27f2e6b5962c55fc",
+    "model_identifier": "synthetic_average_pixel_brightness_not_a_detector"
+  },
+  "note": "Clip labels and scores are constructed to exercise code, not describe real or generated media."
+}

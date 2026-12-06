@@ -1,0 +1,15 @@
+{
+  "checkpoint_sha256": "a6d7345892a29ca6da813cb99e2662c5d6cce33943f7443dc7c7f104ed9086f5",
+  "server_working_directory": "project repository",
+  "browser": "Brave",
+  "passed": true,
+  "checks": [
+    "real image preview and score",
+    "generated example false negative disclosed",
+    "invalid image feedback",
+    "synthetic two-second video mean score",
+    "synthetic two-second video top1 score"
+  ],
+  "video_accuracy_evaluated": false,
+  "screenshots": "presentation/demo_captures/*.png"
+}

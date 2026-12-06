@@ -3,12 +3,19 @@
 **Task:** run both models on the generator we held out (Midjourney) and compare the accuracy drop
 against the in-distribution numbers from issue #13.
 
-**Status: CLIP done, ResNet-50 pending.** The CLIP linear probe was evaluated on every holdout set.
-ResNet-50 couldn't be run on my machine because its checkpoint (`checkpoints/resnet50_best.pth`,
-trained on Kaggle for #9) isn't in the repo. Once it's in `checkpoints/`, one command fills in its
-rows (see [Reproduce](#reproduce)). No ResNet holdout numbers are reported or estimated here.
+**Status: both models have official 500-image holdout results.** ResNet-50's
+recorded run was merged in the team's holdout-results update. It reaches 71.80%
+accuracy and 0.804624 ROC-AUC versus CLIP's 64.40% and 0.747352 on the identical
+500 images. CLIP additionally has 6,000-image and JPEG-control runs; those are
+not paired ResNet comparisons. The original trained checkpoint files remain
+separately distributed. See [the current model comparison](model_comparison.md).
 
 ## Headline
+
+On the paired official holdout, **ResNet-50 outperforms CLIP by 7.4 percentage
+points (71.8% vs 64.4%)**. Fake recall is 54.4% and 41.2%, respectively; both
+miss many generated images. Their clean-to-official-holdout drops are 26.35 and
+30.94 percentage points.
 
 CLIP drops from **95.3% in-distribution to 65.3% on Midjourney** (6,000 images), a 30-point
 drop. Against the fairer reference, the GenImage part of the in-distribution test set (88.5%),
@@ -28,18 +35,19 @@ real**: 88% of real photos are still classified correctly, but only 42% of fakes
 | | holdout, every image re-saved as JPEG | 500 | 63.60% | ±4.2 | 0.7621 | 90.4% | 36.8% |
 | ResNet-50 (fine-tuned) | in-distribution test (#13) | 18,148 | 98.15% | ±0.2 | 0.9984 | | |
 | | in-dist, GenImage part only | 148 | 93.92% | ±3.9 | | | |
-| | Midjourney holdout | | *pending checkpoint* | | | | |
+| | Midjourney holdout | 500 | **71.80%** | ±3.9 | **0.8046** | 89.2% | 54.4% |
 
 Source: `results/cross_generator_evaluation.csv` (in-distribution rows from
 `results/in_distribution_evaluation.csv`). The 95% CIs are normal-approximation binomial intervals.
 
 ### Accuracy drop
 
-| model | reference | reference acc. | holdout acc. (full) | drop |
+| model | reference | reference acc. | holdout acc. | drop |
 |---|---|---|---|---|
 | CLIP | all in-distribution test | 95.34% | 65.32% | **30.0 pp** |
 | CLIP | GenImage part of test | 88.51% | 65.32% | **23.2 pp** |
-| ResNet-50 | | | pending | |
+| ResNet-50 | all in-distribution test | 98.15% | 71.80% (official 500) | **26.35 pp** |
+| ResNet-50 | GenImage part of test | 93.92% | 71.80% (official 500) | **22.12 pp** |
 
 I report both references on purpose. The full in-distribution test set is 99% CIFAKE (32x32
 CIFAR-style images), which looks nothing like Midjourney's 1024px renders. The GenImage part
@@ -57,8 +65,8 @@ hundreds of thousands of 256px ProGAN images across 20 object categories. A line
 its training data shows it, and ours mostly shows "tiny SD 1.4 images".
 
 **It fails by missing fakes, not by flagging real photos.** Real accuracy stays high (88%) while
-fake accuracy is 42%. The median P(fake) for a Midjourney fake is only 0.19, so the model is
-confidently wrong rather than unsure. For a social-media tool this is the "safer" way to fail
+fake accuracy is 42%. The median P(fake) for a Midjourney fake is 0.19. This describes the score
+distribution and does not establish probability calibration. For a social-media tool this is the "safer" way to fail
 (few false accusations against real creators, which the ethics section cares about), but it means
 most Midjourney content would get through.
 
@@ -67,10 +75,11 @@ about 75% of the time. If I pick the best possible threshold *using the holdout 
 so this is only an upper bound), accuracy only gets to about 68–69%. Recalibrating can't fix it.
 The features just don't separate Midjourney well.
 
-**It's not cheating on file format.** GenImage reals are JPEG and fakes are PNG, so I re-ran the
+**JPEG-control sensitivity is small here.** GenImage reals are JPEG and fakes are PNG, so I re-ran the
 official holdout with every image re-encoded as JPEG q95 (same format for both classes). Accuracy
 is basically unchanged (63.6% vs 64.4%, well inside the ±4.2 pp CI) and ROC-AUC goes up slightly.
-So CLIP's predictions here don't depend on the PNG/JPEG difference.
+This control does not reveal a large format effect in these cases, but cannot
+rule out compression shortcuts in other settings.
 
 **The official 500-image holdout is representative.** The full 6,000-image set gives 65.3% vs
 64.4%, within the official set's CI, so the smaller split from #2 isn't giving a misleading number.
@@ -119,8 +128,9 @@ ResNet-50 was the right model to stress-test.
 
 ## Limitations
 
-- **ResNet-50 holdout numbers are missing** until its checkpoint is available, so the actual
-  ResNet-vs-CLIP generalization comparison (the main question of the proposal) can't be made yet.
+- ResNet-50 was evaluated on the official 500-image holdout, not CLIP's full
+  6,000-image or JPEG-control sets. The shared holdout favors ResNet by 7.4
+  percentage points; this cannot establish general superiority across generators.
 - Only one unseen generator (Midjourney). A different holdout could behave differently.
 - The in-distribution GenImage reference is 148 images (±5 pp).
 - Training data is dominated by 32x32 CIFAKE, which probably hurts both models' generalization

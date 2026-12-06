@@ -147,12 +147,12 @@ const rows=[
   ['Anish Jaiswal','Data pipeline, CLIP training, cross-generator and robustness analysis'],
   ['Esemfon Edet Edet','ResNet training, evaluation and subgroup audit'],
   ['Mark Oluoni','Model comparison, video/presentation coordination'],
-  ['Shailesh Yadav','Upload app, integration, ethics and final Codex-assisted preparation'],
+  ['Shailesh Yadav','Upload app, real-model integration, demo and ethics section'],
 ];
 rows.forEach((r,i)=>r.forEach((v,j)=>{contributions.cells.set(i,j,v);if(i>0) contributions.getCell(i,j).text.style={fontFamily:'Arial',fontSize:'16pt',color:'#24352F'};}));
 for(let c=0;c<2;c++) contributions.getCell(0,c).text.style={fontFamily:'Arial',fontSize:'17.5pt',bold:true,color:'#FFFFFF'};
 contributions.rows.forEach(r=>r.height=56);
-set(12,'Code and reproduction: [Link or submitted package]\nExternal code, models, and AI tools: [Brief disclosure]','Code: github.com/anish-01/Ai-Generated-Content-Detector\nExternal: PyTorch, OpenCLIP, CIFAKE and GenImage.\nAI tools: OpenAI Codex assisted coding, tests, writing and slides.');
+set(12,'Code and reproduction: [Link or submitted package]\nExternal code, models, and AI tools: [Brief disclosure]','Code: github.com/anish-01/Ai-Generated-Content-Detector\nExternal: PyTorch, OpenCLIP, CIFAKE and GenImage.\nAI tools: Codex and Claude helped with code, tests, writing and slides.');
 
 set(13,'[One sentence answering your project objective]','Detection is useful, but performance depends on source and processing');
 set(13,'[The result that supports your conclusion]','ResNet leads on clean and held-out images. CLIP better tolerates resizing/crops.');

@@ -9,11 +9,10 @@ The benchmark results below refer to the original saved evaluation outputs. The 
 
 | Section | Suggested speaker | Slides | Target |
 |---|---|---|---|
-| Introduction, motivation and data | Anish | 1–5 | 4:45 |
-| Methods, implementation and evaluation | Esemfon | 6–9 | 5:10 |
-| Error analysis | Mark | 10 | 1:30 |
-| Live app, ethics and reproducibility | Shailesh | 11–13 | 4:30 |
-| Conclusion and references | Mark | 14–15 | 1:10 |
+| Introduction, motivation, related work, objectives and data | Anish | 1–5 | 4:45 |
+| Model architecture, implementation, evaluation setup and results | Esemfon | 6–9 | 5:10 |
+| Error analysis, app demo (image/video uploads), limitations, ethics, contributions and reproducibility | Shailesh | 10–13 | 6:00 |
+| Conclusion, future work and references | Mark | 14–15 | 1:10 |
 
 ## Slide 1: Project introduction
 
@@ -71,7 +70,7 @@ ResNet performs better on the clean test distribution. Its accuracy is ninety-ei
 
 ## Slide 10: Error analysis and lessons
 
-Suggested speaker: Mark. Planned chapter: 9:55–11:25.
+Suggested speaker: Shailesh. Planned chapter: 9:55–11:25.
 
 These are two actual examples from the saved ResNet Midjourney holdout predictions. Both images have the generated label. The left example is a success: the model assigns about eighty-five point seven percent to the fake class, which is above the threshold. The right example is a failure: the model assigns only about five point nine percent and therefore calls a generated image real. These are selected illustrations, not a representative sample or a new accuracy estimate. The full holdout shows the wider pattern. ResNet catches fifty-four point four percent of generated images, and CLIP catches forty-one point two percent. The robustness experiment adds another lesson. At JPEG quality seventy, the accuracy drop is small for both models. Resizing to one hundred ninety-two pixels and back costs ResNet twelve point eight percentage points and CLIP about six point one. A center crop retaining half the area costs ResNet thirty-seven point three points and CLIP eighteen point nine on the matched subset. These results suggest sensitivity to processing and source changes. They do not prove which visual feature caused a particular error.
 

@@ -121,10 +121,12 @@ CIFAKE, and only 148 test images come from GenImage. In GenImage the real images
 and the generated ones are PNG, so a model could learn the file format instead of generation
 artifacts. We test for this in Section~\ref{sec:xgen}.
 
-\todo{\textbf{Mark (\#5/\#6/\#18):} one or two sentences on the FaceForensics++ video data, or say
-plainly that video was not evaluated. Right now the FF++ audit found only 307 complete real
-videos and 3 for two of the fake methods, the frames were never extracted, and \#18 (video
-scoring) is open. Do not report video results we don't have.}
+\textbf{Video.} We planned to evaluate video on a subset of FaceForensics++~\citep{rossler2019faceforensics}
+(c23 compression) by scoring sampled frames with the image models. Our download was incomplete:
+307 of 1{,}000 real videos, all 1{,}000 videos for Face2Face, FaceSwap and NeuralTextures, but
+only 3 each for Deepfakes and FaceShifter. Most fake videos therefore had no matching real video
+to split on. We did not extract frames or evaluate video, and this report contains no video
+results.
 
 % ============================================================================
 \section{Methods}
@@ -307,10 +309,46 @@ extracted). We did not infer such labels from appearance. Across the subgroups w
 image sources, ResNet-50's false positive rate is 1.3\% on CIFAKE but 10.8\% (4 of 37) on
 GenImage BigGAN real photos, a difference that is suggestive but based on very few images.
 
-\todo{\textbf{Mark (\#17):} model comparison write-up. The numbers are all in
-Tables~\ref{tab:indist}--\ref{tab:robust}. The discussion should say which model is better for
-what (ResNet-50 for clean, known-generator images; CLIP under resizing and cropping) and include
-the ResNet-50 holdout result once it exists. Keep it to about half a page.}
+\subsection{Model comparison}
+\label{sec:comparison}
+
+Neither model is better everywhere. Which one to prefer depends on how far the input is from the
+training data.
+
+\textbf{Known generators, unprocessed images: ResNet-50.} ResNet-50 leads on every
+in-distribution measure (Table~\ref{tab:indist}): 98.15\% vs.\ 95.34\% accuracy, 0.998 vs.\
+0.991 ROC-AUC, and a false positive rate of 1.3\% vs.\ 4.6\%, so about 3.5$\times$ fewer real
+images wrongly flagged. Fine-tuning all of its roughly 23.5 million parameters lets it adapt to
+the specific artifacts of the training generators, which a 769-parameter linear probe on frozen
+features cannot do.
+
+\textbf{Resized or cropped images: CLIP.} This advantage disappears once images are processed
+(Table~\ref{tab:robust}). A resize round trip costs ResNet-50 13--14 points and CLIP about 6, and
+a 75\% crop costs 16 vs.\ 5. CLIP then ends up ahead in absolute accuracy, not just in the size of
+the drop: 88.9\% vs.\ 84.8\% after resizing to 128 pixels, and 89.7\% vs.\ 81.7\% after a 75\%
+crop. JPEG at the quality levels platforms use (70--90) costs both models under half a point.
+Only extreme compression (quality 10) favors ResNet-50 (16 vs.\ 28 points). Almost every image
+shared on social media has been resized at least once, so this is the setting closest to the use
+case in our proposal.
+
+\textbf{Unseen generators.} CLIP falls to 64.4\% on the Midjourney holdout (ROC-AUC 0.747),
+mainly by missing fakes (Table~\ref{tab:xgen}).
+\todo{\textbf{Mark (\#17), waiting on \#15:} add ResNet-50's holdout accuracy and ROC-AUC here
+and say which model generalizes better to Midjourney. Until then we cannot answer the
+cross-generator question for ResNet-50.}
+
+\textbf{Why.} The pattern matches what each model learns. ResNet-50 is fine-tuned end to end on
+data that is 99\% CIFAKE, one generator at one resolution, so it can rely on low-level pixel
+statistics. That works very well when those statistics are intact and breaks when resampling
+changes them. CLIP's features were learned from web images that have already been resized and
+re-compressed many times, and they are never adapted to our data, so they barely change under
+processing. The cost is that the linear probe can only separate what those general-purpose
+features already separate, which limits its in-distribution accuracy.
+
+\textbf{Implication.} For a tool that scores images taken from social media, CLIP's robustness to
+resizing and cropping matters more than ResNet-50's 2.8-point lead on clean images. However, CLIP
+flags 3.5$\times$ as many real images on clean inputs, so whichever model is deployed should show
+a probability rather than a verdict.
 
 % ============================================================================
 \section{Demo application}

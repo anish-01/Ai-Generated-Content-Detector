@@ -227,15 +227,13 @@ checkpoints/
 features/
 results/*_smoke*
 
-# Local submission media and generated build intermediates.
+# Local media, presentation files and OS clutter
+presentation/
+*.mp4
+*.mov
+.DS_Store
 /output/
-presentation/recordings/*
-!presentation/recordings/.gitkeep
-presentation/.build/
-presentation/final-preview/
-presentation/template-preview/
-presentation/output/*.mp4
-presentation/output/*.mov
+node_modules/
 report/*.aux
 report/*.bbl
 report/*.blg

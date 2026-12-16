@@ -124,20 +124,6 @@ precomputed per-frame scores. It groups by video rather than treating related
 frames as independent samples. See [video scoring](video_scoring.md) for the
 manifest contract, validation-only selection and test-set leakage checks.
 
-## Assignment status and blockers
-
-| Task | Implementation | Remaining dependency |
-|---|---|---|
-| #19 UI | Upload, score, loading/errors, accessibility, disclaimer | Review the completed UI |
-| #20 model | Both validated loaders integrated; ResNet default based on updated comparison; checkpoint identity; no fallback | Selected checkpoint and its own real inference verification |
-| #18 video scorer | Shared mean/top-k scorer and offline comparison with validation-only selection | Labelled independent validation/test video data for accuracy comparison |
-| #21 video | Bounded decoding and shared mean/top-k integration | Real model/video verification; benchmark accuracy remains unmeasured |
-| #27 ethics | Actual-results section in `report/main.tex` | Final report compilation and page-limit review |
-| #28 narration | Script in `docs/presentation_narration.md` | Shailesh's on-camera recording; confirm Canvas time limit |
-
-Integration code alone does not close the model/video assignments. Their
-dependencies and real-model validation remain outstanding.
-
 ## Ethics evidence
 
 - `results/in_distribution_predictions.csv`: recomputed false positives:

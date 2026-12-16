@@ -1,66 +1,107 @@
-# Ai-Generated-Content-Detector
-A lightweight detector for AI-generated images and video on social media — compares a fine-tuned ResNet-50 against a CLIP-feature classifier, tested for cross-generator generalization and robustness to compression.
+# Real or Generated? AI-Generated Image Detector
+
+A lightweight detector that estimates the probability that an image was made by AI. We compare
+two approaches trained on the same data:
+
+- **ResNet-50**, fine-tuned end to end
+- **CLIP ViT-L/14**, kept frozen, with a linear classifier on top
+
+Both are tested on three questions: how accurate they are on familiar data, how well they handle
+an AI generator they never saw in training (Midjourney), and how much social-media style
+compression, resizing and cropping hurt them. A small FastAPI web app lets you upload an image or
+a short video and returns a probability with a clear disclaimer.
+
+CSCE 4201 Introduction to AI, Fall 2026, University of North Texas, Group 10.
+Full write-up: [report/final_report.pdf](report/final_report.pdf)
+
+## Key results
+
+| | ResNet-50 | CLIP + linear |
+|---|---|---|
+| In-distribution accuracy (18,148 test images) | **98.15%** | 95.34% |
+| In-distribution ROC-AUC | **0.998** | 0.991 |
+| Unseen generator: Midjourney accuracy (500 images) | **71.8%** | 64.4% |
+| Unseen generator: Midjourney ROC-AUC | **0.805** | 0.747 |
+| Accuracy drop, JPEG quality 70 | 0.2 pp | 0.2 pp |
+| Accuracy drop, resize to 128 px and back | 13.0 pp | **6.0 pp** |
+| Accuracy drop, 50% center crop | 37.3 pp | **18.9 pp** |
+
+Robustness numbers use the same class-balanced 2,000-image test subset for both models.
+
+**Takeaways**
+- ResNet-50 is more accurate on clean images and on the unseen generator.
+- CLIP holds up about twice as well when images are resized or cropped.
+- Normal JPEG compression (quality 70–90) barely matters for either model.
+- Both models miss many images from a generator they haven't seen. The output is a useful
+  signal, not a verdict, which is why the app shows a probability and a disclaimer.
+
+![Accuracy in-distribution vs. on the unseen Midjourney generator](results/cross_generator_accuracy.png)
+
+## Project structure
+
+```
+app/        FastAPI backend and web UI (image + short-video upload)
+models/     dataset/preprocessing, ResNet-50 and CLIP linear-probe models
+scripts/    data download, splitting, training and evaluation scripts
+splits/     train / val / test manifests and the Midjourney holdout
+results/    evaluation outputs: metrics CSVs, per-image predictions, charts
+docs/       detailed reports for each experiment
+report/     final report (LaTeX source and PDF)
+tests/      unit and integration tests
+```
 
 ## Setup
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-# Exact tested macOS/Python 3.14 environment: requirements-lock.txt
+pip install -r requirements.txt     # exact tested versions: requirements-lock.txt
+python -m unittest discover -s tests
 ```
 
-## Demo application
+## Run the demo app
 
 ```bash
 python -m uvicorn app.main:app --reload
-# Explicit UI-only demo with clearly labeled fixed placeholder scores:
-DETECTOR_MODEL=demo python -m uvicorn app.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000>. The default ResNet-50 detector requires
-`checkpoints/resnet50_best.pth`. Install the separately supplied deployment
-checkpoint or recreate it using the training instructions below. Without weights,
-the app reports unavailable instead of inventing a prediction.
-It supports image uploads and experimental short-video mean/top-k aggregation.
-See [demo setup, tests and blockers](docs/demo_app.md) and
-[presentation narration](docs/presentation_narration.md).
+Open <http://127.0.0.1:8000> and upload an image or a short video. The app uses ResNet-50 and
+needs the weights at `checkpoints/resnet50_best.pth` (not stored in Git, see
+[Recreating the ResNet-50 checkpoint](#recreating-the-resnet-50-checkpoint)). Without weights, it
+reports that the model is unavailable instead of making up a score. For a UI-only preview with
+clearly labeled placeholder scores, run `DETECTOR_MODEL=demo python -m uvicorn app.main:app`.
 
-### Recreate a missing deployment checkpoint
+Videos are scored by sampling frames and pooling their scores (mean or top-k). See
+[docs/demo_app.md](docs/demo_app.md) and [docs/video_scoring.md](docs/video_scoring.md).
+
+## Detailed reports
+
+| Topic | Report |
+|---|---|
+| Dataset audit and splits | [cifake_audit.md](docs/cifake_audit.md), [ffpp_audit.md](docs/ffpp_audit.md), [dataset_split_report.md](docs/dataset_split_report.md) |
+| In-distribution evaluation | [in_distribution_evaluation_report.md](docs/in_distribution_evaluation_report.md) |
+| Unseen generator (Midjourney) | [cross_generator_evaluation_report.md](docs/cross_generator_evaluation_report.md) |
+| Robustness | [robustness_evaluation_report.md](docs/robustness_evaluation_report.md), [robustness_summary.md](docs/robustness_summary.md) |
+| Subgroup accuracy | [subgroup_accuracy_report.md](docs/subgroup_accuracy_report.md) |
+| Model comparison | [model_comparison.md](docs/model_comparison.md) |
+| Original proposal | [project_proposal.pdf](docs/project_proposal.pdf) |
+
+## Recreating the ResNet-50 checkpoint
 
 ```bash
-python scripts/restore_training_data.py
+python scripts/restore_training_data.py      # re-downloads data and checks it against the split hashes
 python scripts/split_datasets.py --verify-only
 python scripts/train_resnet50.py --results-dir results/retrained_resnet50
 ```
 
-The recovery script verifies every image against the committed MD5 manifests and
-keeps the existing train/validation/test boundaries. It uses CIFAKE's authors'
-GitHub archive because the older Kaggle API endpoint currently returns 404.
-Training selects the best epoch using validation loss. Test images and the
-Midjourney holdout are not used for fitting or model selection.
-
-A recreated checkpoint is a new model run, even with the same configuration.
-The team's historical benchmark tables retain their original checkpoint identity.
-Store new training/evaluation results in a separate directory and verify the app:
+A retrained checkpoint is a new model run. The benchmark tables above come from the original
+checkpoint; the retrained run's own results are in `results/retrained_resnet50/`. To check the
+app against direct model inference:
 
 ```bash
 python scripts/verify_app_e2e.py --checkpoint checkpoints/resnet50_best.pth \
-  --image /path/to/real.jpg --image /path/to/generated.png \
-  --output results/app_e2e.json
+  --image /path/to/real.jpg --image /path/to/generated.png
 ```
-
-The checkpoint's SHA256 is exposed by `/health` and prediction responses. The
-verification script compares actual image/video HTTP scores with direct inference.
-See [video scoring](docs/video_scoring.md) and [submission tools](docs/submission_tools.md).
-
-### Submission materials
-
-The course requires a 4–6 page main report (references/appendix excluded), the
-supplied 15-slide presentation template, and a 15–20 minute MP4/MOV below 500 MB.
-See `presentation/README.md` for scripts, recording order and current deliverables.
-Save the team's actual recording clips in `presentation/recordings/`; raw footage
-and generated video archives are excluded from Git.
 
 ## Data
 
@@ -179,3 +220,23 @@ Val results (ViT-L/14, picked C=100 by val loss):
 | GenImage SD 1.4 (76) | 88.16% | |
 
 The curve basically flattens out past C=3, and train/val stay close the whole way, so it's not overfitting (makes sense, it's only 769 parameters). Heads up that the GenImage val sets are tiny, so those two numbers are noisy. The real test is the Midjourney holdout in #15.
+
+
+## Team
+
+| Member | Main work |
+|---|---|
+| Esemfon Edet Edet | CIFAKE audit, train/val/test splits, ResNet-50 training, in-distribution, robustness and subgroup evaluation |
+| Anish Jaiswal | GenImage download, preprocessing pipeline, CLIP linear probe, cross-generator evaluation, robustness summary, final report |
+| Mark Oluoni | FaceForensics++ audit and frame extraction, evaluation script, model comparison, video scoring, demo fixes, presentation video |
+| Shailesh Yadav | Repo setup, web app and upload UI, real-model and video integration, ethics section, narration |
+
+## References
+
+- Bird and Lotfi, *CIFAKE*, IEEE Access 2024
+- Zhu et al., *GenImage*, NeurIPS 2023 Datasets and Benchmarks
+- Wang et al., *CNN-generated images are surprisingly easy to spot... for now*, CVPR 2020
+- Ojha, Li and Lee, *Towards Universal Fake Image Detectors*, CVPR 2023
+- Radford et al., *CLIP*, ICML 2021
+
+Full list in [report/references.bib](report/references.bib).
